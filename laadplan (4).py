@@ -1169,30 +1169,26 @@ magazijn.toon_magazijn_tab()
 st.divider()
 with st.expander("💬 Ideeën & Aanpassingen doorgeven aan Fons", expanded=False):
     fb_html = """
-    <div style="font-family: sans-serif;">
+    <div id="fb_wrapper" style="font-family: sans-serif;">
       <label style="font-size: 14px; font-weight: 600; color: #e2e8f0; display: block; margin-bottom: 6px;">
         Heb je een idee, opmerking of vraag? Typ het hier (naam is optioneel):
       </label>
-      <iframe name="hidden_fb_iframe" id="hidden_fb_iframe" style="display:none;"></iframe>
-      <form id="fons_fb_form"
-            action="https://google.com"
+      <iframe name="fons_target_frame" style="display:none;"></iframe>
+      <form action="https://google.com"
             method="POST"
-            target="hidden_fb_iframe"
+            target="fons_target_frame"
             onsubmit="setTimeout(function(){
-              document.getElementById('fb_veld').value = '';
-              document.getElementById('fb_status').style.display = 'block';
-            }, 400);">
-        <textarea id="fb_veld" name="entry.1218996738" required
+              document.getElementById('fb_wrapper').innerHTML =
+                '<div style=\\'padding:14px; border-radius:8px; background:#14532d; border:1px solid #22c55e; color:#bbf7d0; font-weight:700; font-size:15px; text-align:center;\\'>✅ Bedankt! Je bericht is verstuurd naar Fons.</div>';
+            }, 300);">
+        <textarea name="entry.1218996738" required
                   placeholder="Typ hier je idee, foutmelding of vraag..."
                   style="width: 100%; height: 90px; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: white; font-size: 14px; box-sizing: border-box; resize: vertical;"></textarea>
         <button type="submit"
-                style="margin-top: 8px; width: 100%; padding: 10px; border: none; border-radius: 8px; background: #ef4444; color: white; font-weight: 700; font-size: 15px; cursor: pointer;">
+                style="margin-top: 8px; width: 100%; padding: 11px; border: none; border-radius: 8px; background: #ef4444; color: white; font-weight: 700; font-size: 15px; cursor: pointer;">
           📨 Verstuur naar Fons
         </button>
       </form>
-      <div id="fb_status" style="display:none; margin-top: 10px; padding: 10px; border-radius: 8px; background: rgba(34, 197, 94, 0.2); border: 1px solid #22c55e; color: #86efac; font-weight: 600; font-size: 14px;">
-        ✅ Bedankt! Je bericht is verstuurd naar Fons.
-      </div>
     </div>
     """
     components.html(fb_html, height=215)
