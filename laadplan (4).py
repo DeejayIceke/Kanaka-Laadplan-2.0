@@ -1170,11 +1170,9 @@ st.divider()
 with st.expander("💬 Ideeën & Aanpassingen doorgeven aan Fons", expanded=False):
     components.iframe(
         "https://google.com",
-        height=460,
+        height=620,
         scrolling=True
     )
-
-
 
 st.divider()
 with st.expander("Laatste updates & verbeteringen", expanded=False):
