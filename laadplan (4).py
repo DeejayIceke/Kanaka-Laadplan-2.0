@@ -639,6 +639,12 @@ hoofd_cp3 = max(0, pallets_cp3 - as_v_cp3 - as_a_cp3)
 hoofd_ibc = max(0, pallets_ibc - as_v_ibc - as_a_ibc)
 hoofd_mw = max(0, pallets_mw - as_v_mw - as_a_mw)
 laad_lijst = []
+def haal_pallet_kleur(art_naam, overgebleven, standaard_kleur):
+    if art_naam == "CP7_600":
+        return "#1b5e20" if overgebleven >= 2 else "#2ecc71"
+    elif art_naam == "CP7_750":
+        return "#c0392b" if overgebleven >= 2 else "#ff7675"
+    return standaard_kleur
 
 def voeg_partij_toe_aslast(art_naam, aantal, richting, override_kg=None, centraal=True, geschrankt=False):
     if aantal > 0:
