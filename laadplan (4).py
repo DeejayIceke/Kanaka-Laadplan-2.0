@@ -1168,50 +1168,35 @@ import magazijn
 magazijn.toon_magazijn_tab()
 st.divider()
 with st.expander("💬 Ideeën & Aanpassingen doorgeven aan Fons", expanded=False):
-    if "fb_key" not in st.session_state:
-        st.session_state.fb_key = 0
-    if st.session_state.get("fb_verzonden"):
-        st.success("✅ Bedankt! Je bericht is rechtstreeks naar Fons verstuurd.")
-        st.session_state.fb_verzonden = False
+    fb_html = """
+    <div style="font-family: sans-serif;">
+      <label style="font-size: 14px; font-weight: 600; color: #e2e8f0; display: block; margin-bottom: 6px;">
+        Heb je een idee, opmerking of vraag? Typ het hier (naam is optioneel):
+      </label>
+      <iframe name="hidden_fb_iframe" id="hidden_fb_iframe" style="display:none;"></iframe>
+      <form id="fons_fb_form"
+            action="https://google.com"
+            method="POST"
+            target="hidden_fb_iframe"
+            onsubmit="setTimeout(function(){
+              document.getElementById('fb_veld').value = '';
+              document.getElementById('fb_status').style.display = 'block';
+            }, 400);">
+        <textarea id="fb_veld" name="entry.1218996738" required
+                  placeholder="Typ hier je idee, foutmelding of vraag..."
+                  style="width: 100%; height: 90px; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: white; font-size: 14px; box-sizing: border-box; resize: vertical;"></textarea>
+        <button type="submit"
+                style="margin-top: 8px; width: 100%; padding: 10px; border: none; border-radius: 8px; background: #ef4444; color: white; font-weight: 700; font-size: 15px; cursor: pointer;">
+          📨 Verstuur naar Fons
+        </button>
+      </form>
+      <div id="fb_status" style="display:none; margin-top: 10px; padding: 10px; border-radius: 8px; background: rgba(34, 197, 94, 0.2); border: 1px solid #22c55e; color: #86efac; font-weight: 600; font-size: 14px;">
+        ✅ Bedankt! Je bericht is verstuurd naar Fons.
+      </div>
+    </div>
+    """
+    components.html(fb_html, height=215)
 
-    feedback_tekst = st.text_area(
-        "Heb je een idee, opmerking of vraag? Typ het hier (naam is optioneel):",
-        placeholder="Typ hier je idee, foutmelding of vraag...",
-        height=90,
-        key=f"feedback_invoer_{st.session_state.fb_key}"
-    )
-    if st.button("📨 Verstuur naar Fons", type="primary", use_container_width=True, key="btn_verstuur_fb"):
-        if not feedback_tekst.strip():
-            st.warning("⚠️ Typ eerst even een bericht voordat je op versturen klikt.")
-        else:
-            import urllib.request
-            import urllib.parse
-            import http.cookiejar
-            form_view_url = "https://google.com"
-            form_post_url = "https://google.com"
-            headers = {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                "Referer": form_view_url
-            }
-            try:
-                cj = http.cookiejar.CookieJar()
-                opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
-                req_get = urllib.request.Request(form_view_url, headers=headers)
-                html_form = opener.open(req_get, timeout=6).read().decode("utf-8", errors="ignore")
-                fbzx_m = re.search(r'name="fbzx"\s+value="([^"]+)"', html_form)
-                velden = {"entry.1218996738": feedback_tekst.strip()}
-                if fbzx_m:
-                    velden["fbzx"] = fbzx_m.group(1)
-                    velden["fvv"] = "1"
-                    velden["pageHistory"] = "0"
-                data = urllib.parse.urlencode(velden).encode("utf-8")
-                req_post = urllib.request.Request(form_post_url, data=data, headers=headers, method="POST")
-                opener.open(req_post, timeout=6)
-                st.session_state.fb_verzonden = True
-                st.session_state.fb_key += 1
-                st.rerun()
-            except Exception as fout:
-                st.error(f"❌ Versturen is even niet gelukt ({fout}).")
 
 st.divider()
 with st.expander("Laatste updates & verbeteringen", expanded=False):
