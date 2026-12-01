@@ -1186,17 +1186,32 @@ with st.expander("💬 Ideeën & Aanpassingen doorgeven aan Fons", expanded=Fals
         else:
             import urllib.request
             import urllib.parse
+            import http.cookiejar
+            form_view_url = "https://google.com"
             form_post_url = "https://google.com"
-            data = urllib.parse.urlencode({"entry.1218996738": feedback_tekst.strip()}).encode("utf-8")
+            headers = {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                "Referer": form_view_url
+            }
             try:
-                req = urllib.request.Request(form_post_url, data=data, method="POST")
-                urllib.request.urlopen(req, timeout=5)
+                cj = http.cookiejar.CookieJar()
+                opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+                req_get = urllib.request.Request(form_view_url, headers=headers)
+                html_form = opener.open(req_get, timeout=6).read().decode("utf-8", errors="ignore")
+                fbzx_m = re.search(r'name="fbzx"\s+value="([^"]+)"', html_form)
+                velden = {"entry.1218996738": feedback_tekst.strip()}
+                if fbzx_m:
+                    velden["fbzx"] = fbzx_m.group(1)
+                    velden["fvv"] = "1"
+                    velden["pageHistory"] = "0"
+                data = urllib.parse.urlencode(velden).encode("utf-8")
+                req_post = urllib.request.Request(form_post_url, data=data, headers=headers, method="POST")
+                opener.open(req_post, timeout=6)
                 st.session_state.fb_verzonden = True
                 st.session_state.fb_key += 1
                 st.rerun()
-            except Exception:
-                st.error("❌ Versturen is even niet gelukt. Probeer het straks opnieuw.")
-
+            except Exception as fout:
+                st.error(f"❌ Versturen is even niet gelukt ({fout}).")
 
 st.divider()
 with st.expander("Laatste updates & verbeteringen", expanded=False):
