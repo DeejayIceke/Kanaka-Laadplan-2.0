@@ -1167,7 +1167,7 @@ st.divider()
 import magazijn
 magazijn.toon_magazijn_tab()
 st.divider()
-st.link_button("💬 Geef een idee, opmerking of vraag door", "https://forms.gle", type="primary", use_container_width=True)
+st.link_button("💬 Geef een idee, opmerking of vraag door", "https://google.com", type="primary", use_container_width=True)
 
 st.divider()
 with st.expander("Laatste updates & verbeteringen", expanded=False):
