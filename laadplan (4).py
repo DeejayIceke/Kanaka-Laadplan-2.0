@@ -1168,18 +1168,35 @@ import magazijn
 magazijn.toon_magazijn_tab()
 st.divider()
 with st.expander("💬 Ideeën & Aanpassingen doorgeven aan Fons", expanded=False):
-    st.write("Heb je een voorstel, opmerking of vraag over het laadplan? Typ het hieronder of open direct het formulier:")
+    if "fb_key" not in st.session_state:
+        st.session_state.fb_key = 0
+    if st.session_state.get("fb_verzonden"):
+        st.success("✅ Bedankt! Je bericht is rechtstreeks naar Fons verstuurd.")
+        st.session_state.fb_verzonden = False
+
     feedback_tekst = st.text_area(
-        "Je bericht (naam is optioneel):",
+        "Heb je een idee, opmerking of vraag? Typ het hier (naam is optioneel):",
         placeholder="Typ hier je idee, foutmelding of vraag...",
         height=90,
-        key="feedback_invoer"
+        key=f"feedback_invoer_{st.session_state.fb_key}"
     )
-    import urllib.parse
-    form_url = "https://docs.google.com/forms/d/e/1FAIpQLScEqyY76NOIW0lxhdm894M8qeH-JSfffWy9CT-mZmFmEW5euw/viewform"
-    if feedback_tekst.strip():
-        form_url += "?usp=pp_url&entry.2005620554=" + urllib.parse.quote(feedback_tekst.strip())
-    st.link_button("📨 Open formulier & verstuur naar Fons", form_url, type="primary", use_container_width=True)
+    if st.button("📨 Verstuur naar Fons", type="primary", use_container_width=True, key="btn_verstuur_fb"):
+        if not feedback_tekst.strip():
+            st.warning("⚠️ Typ eerst even een bericht voordat je op versturen klikt.")
+        else:
+            import urllib.request
+            import urllib.parse
+            form_post_url = "https://google.com"
+            data = urllib.parse.urlencode({"entry.1218996738": feedback_tekst.strip()}).encode("utf-8")
+            try:
+                req = urllib.request.Request(form_post_url, data=data, method="POST")
+                urllib.request.urlopen(req, timeout=5)
+                st.session_state.fb_verzonden = True
+                st.session_state.fb_key += 1
+                st.rerun()
+            except Exception:
+                st.error("❌ Versturen is even niet gelukt. Probeer het straks opnieuw.")
+
 
 st.divider()
 with st.expander("Laatste updates & verbeteringen", expanded=False):
