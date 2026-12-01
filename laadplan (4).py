@@ -1168,10 +1168,8 @@ import magazijn
 magazijn.toon_magazijn_tab()
 st.divider()
 with st.expander("💬 Ideeën & Aanpassingen doorgeven aan Fons", expanded=False):
-    st.markdown(
-        '<a href="https://google.com" target="_blank" style="display:block; width:100%; padding:12px; background-color:#ef4444; color:white; text-align:center; font-weight:700; font-size:15px; border-radius:8px; text-decoration:none; box-sizing:border-box;">📨 Geef hier een idee, opmerking of vraag door</a>',
-        unsafe_allow_html=True
-    )
+    st.link_button("📨 Geef hier een idee, opmerking of vraag door", "https://forms.gle/wDr9AMxZKrXPPWiP6", type="primary", use_container_width=True)
+
 
 st.divider()
 with st.expander("Laatste updates & verbeteringen", expanded=False):
