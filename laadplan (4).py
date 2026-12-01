@@ -1168,11 +1168,8 @@ import magazijn
 magazijn.toon_magazijn_tab()
 st.divider()
 with st.expander("💬 Ideeën & Aanpassingen doorgeven aan Fons", expanded=False):
-    components.iframe(
-        "https://google.com",
-        height=620,
-        scrolling=True
-    )
+    st.link_button("📨 Geef hier een idee, opmerking of vraag door", "https://google.com", type="primary", use_container_width=True)
+
 
 st.divider()
 with st.expander("Laatste updates & verbeteringen", expanded=False):
