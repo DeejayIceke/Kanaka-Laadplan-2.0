@@ -1166,6 +1166,20 @@ else:
 st.divider()
 import magazijn
 magazijn.toon_magazijn_tab()
+st.divider()
+with st.expander("💬 Ideeën & Aanpassingen doorgeven aan Fons", expanded=False):
+    st.write("Heb je een voorstel, opmerking of vraag over het laadplan? Typ het hieronder of open direct het formulier:")
+    feedback_tekst = st.text_area(
+        "Je bericht (naam is optioneel):",
+        placeholder="Typ hier je idee, foutmelding of vraag...",
+        height=90,
+        key="feedback_invoer"
+    )
+    import urllib.parse
+    form_url = "https://docs.google.com/forms/d/e/1FAIpQLScEqyY76NOIW0lxhdm894M8qeH-JSfffWy9CT-mZmFmEW5euw/viewform"
+    if feedback_tekst.strip():
+        form_url += "?usp=pp_url&entry.2005620554=" + urllib.parse.quote(feedback_tekst.strip())
+    st.link_button("📨 Open formulier & verstuur naar Fons", form_url, type="primary", use_container_width=True)
 
 st.divider()
 with st.expander("Laatste updates & verbeteringen", expanded=False):
