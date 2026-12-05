@@ -778,7 +778,7 @@ else:
             lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": False, "kg": 1000})
 
         return lijst
-        def simuleer_lengte_trekas_zw(lijst):
+    def simuleer_lengte_trekas_zw(lijst):
         xo, xb, bo, bb, ibc_t, i = 0, 0, 0, 0, 0, 0
         hoogte_o, hoogte_b, hoogte_fouten = 0, 0, 0
         blokken = []
