@@ -794,7 +794,8 @@ else:
                 bo, bb, hoogte_o, hoogte_b = 0, 0, 0, 0
                 i += 1
                 continue
-            if (max_breedte == 2350 and it["naam_puur"] == "IBC" or it["naam_puur"] == "IBC_SCHRANK") and (i + 1 < len(lijst) and lijst[i + 1]["naam_puur"] in ("IBC", "IBC_SCHRANK")):
+                        if (it.get("geschrankt") or (max_breedte == 2350 and it["naam_puur"] == "IBC")) and (i + 1 < len(lijst) and (lijst[i + 1].get("geschrankt") or lijst[i + 1]["naam_puur"] == "IBC")):
+
                 if ibc_t % 2 == 0:
                     x1 = max(xo, xb) if ibc_t == 0 else xo
                     x2 = max(xo, xb) if ibc_t == 0 else xb
