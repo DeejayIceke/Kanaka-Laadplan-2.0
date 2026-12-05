@@ -778,6 +778,66 @@ else:
             lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": False, "kg": 1000})
 
         return lijst
+        def simuleer_lengte_trekas_zw(lijst):
+        xo, xb, bo, bb, ibc_t, i = 0, 0, 0, 0, 0, 0
+        hoogte_o, hoogte_b, hoogte_fouten = 0, 0, 0
+        blokken = []
+        while i < len(lijst):
+            it = lijst[i]
+            h_type = 2 if ("(2H)" in it["naam"] or "op 750" in it["naam"]) else (1 if "(1H)" in it["naam"] else 0)
+            if it.get("force_midden"):
+                start_x = max(xo, xb)
+                blokken.append({"x_mid": start_x + (it["L"] / 2), "kg": it["kg"]})
+                xo, xb = start_x + it["L"], start_x + it["L"]
+                bo, bb, hoogte_o, hoogte_b = 0, 0, 0, 0
+                i += 1
+                continue
+            if max_breedte == 2350 and it["naam_puur"] == "IBC" and (i + 1 < len(lijst) and lijst[i + 1]["naam_puur"] == "IBC"):
+                if ibc_t % 2 == 0:
+                    x1 = max(xo, xb) if ibc_t == 0 else xo
+                    x2 = max(xo, xb) if ibc_t == 0 else xb
+                    blokken.append({"x_mid": x1 + 500, "kg": it["kg"]})
+                    blokken.append({"x_mid": x2 + 600, "kg": lijst[i + 1]["kg"]})
+                    xo, xb = x1 + 1000, x2 + 1200
+                    bo, bb = 1200, 1000
+                else:
+                    blokken.append({"x_mid": xo + 600, "kg": it["kg"]})
+                    blokken.append({"x_mid": xb + 500, "kg": lijst[i + 1]["kg"]})
+                    xo, xb = xo + 1200, xb + 1000
+                    bo, bb = 1000, 1200
+                hoogte_o, hoogte_b = 0, 0
+                ibc_t += 1
+                i += 2
+                continue
+            if xo <= xb:
+                if xo < xb and (it["B"] + bb > max_breedte):
+                    xo, bo, hoogte_o = xb, 0, 0
+                if xo < xb and h_type > 0 and hoogte_b > 0 and h_type != hoogte_b:
+                    hoogte_fouten += 1
+                blokken.append({"x_mid": xo + (it["L"] / 2), "kg": it["kg"]})
+                xo += it["L"]
+                bo, hoogte_o = it["B"], h_type
+            else:
+                if xb < xo and (it["B"] + bo > max_breedte):
+                    xb, bb, hoogte_b = xo, 0, 0
+                if xb < xo and h_type > 0 and hoogte_o > 0 and h_type != hoogte_o:
+                    hoogte_fouten += 1
+                blokken.append({"x_mid": xb + (it["L"] / 2), "kg": it["kg"]})
+                xb += it["L"]
+                bb, hoogte_b = it["B"], h_type
+            i += 1
+
+        tot_len = max(xo, xb)
+        rij_verschil = abs(xo - xb)
+        tot_kg = sum(b["kg"] for b in blokken)
+        if tot_kg == 0 or max_lengte != 13550:
+            return tot_len, 0, 0, hoogte_fouten, rij_verschil
+        zw_mm = sum(b["x_mid"] * b["kg"] for b in blokken) / tot_kg
+        aandeel_tr = max(0.0, min(1.25, (zw_mm - 1600) / (10200 - 1600)))
+        schotel = 2000 + (tot_kg * (1.0 - aandeel_tr))
+        trekas = round(2800 + (schotel * 0.72))
+        return tot_len, trekas, zw_mm, hoogte_fouten, rij_verschil
+
     achter_lijst = []
     if handmatig_modus:
         tijdelijk_laad = laad_lijst.copy()
