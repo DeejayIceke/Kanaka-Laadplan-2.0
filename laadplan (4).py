@@ -781,12 +781,12 @@ else:
         b_info = product_info["BAGS"]
         n_bags = globals().get("hoofd_bags") or globals().get("pallets_BAGS") or globals().get("aantal_bags") or globals().get("bags_aantal") or 0
         if n_bags > 0:
-            bag_vloer = math.ceil(n_bags / 4)
+            bag_vloer = math.ceil(n_bags / 2)
             over_bags = n_bags
             for _ in range(bag_vloer):
-                op_vloer = min(4, over_bags)
-                over_bags -= 4
-                lijst.append({"naam": f"Bags ({op_vloer}x)", "naam_puur": "BAGS", "L": b_info["lengte"], "B": b_info["breedte"], "kleur": b_info["kleur"], "force_midden": False, "kg": op_vloer * b_info["gewicht"]})
+                op_vloer = min(2, over_bags)
+                over_bags -= 2
+                lijst.append({"naam": f"Bags ({op_vloer}H)", "naam_puur": "BAGS", "L": b_info["lengte"], "B": b_info["breedte"], "kleur": b_info["kleur"], "force_midden": False, "kg": op_vloer * b_info["gewicht"]})
 
         return lijst
 
