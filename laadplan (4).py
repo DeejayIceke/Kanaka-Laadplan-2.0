@@ -778,16 +778,17 @@ else:
         for _ in range(hoofd_ibc - ibc_c):
             lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": False, "kg": ibc_kg, "geschrankt": ibc_cp1_geschrankt})
 
-        if pallets_bags > 0:
-            bag_vloer = math.ceil(pallets_bags / 2)
-            over_bags = pallets_bags
+        b_info = product_info["BAGS"]
+        n_bags = globals().get("hoofd_bags") or globals().get("pallets_BAGS") or globals().get("aantal_bags") or globals().get("bags_aantal") or 0
+        if n_bags > 0:
+            bag_vloer = math.ceil(n_bags / 4)
+            over_bags = n_bags
             for _ in range(bag_vloer):
-                op_vloer = 2 if over_bags >= 2 else 1
-                over_bags -= 2
-                lijst.append({"naam": f"Bags ({op_vloer}H)", "naam_puur": "Bags", "L": 1000, "B": 1000, "kleur": "#9b59b6", "force_midden": False, "kg": op_vloer * bag_kg})
+                op_vloer = min(4, over_bags)
+                over_bags -= 4
+                lijst.append({"naam": f"Bags ({op_vloer}x)", "naam_puur": "BAGS", "L": b_info["lengte"], "B": b_info["breedte"], "kleur": b_info["kleur"], "force_midden": False, "kg": op_vloer * b_info["gewicht"]})
 
         return lijst
-
 
     def simuleer_lengte_trekas_zw(lijst):
         xo, xb, bo, bb, ibc_t, i = 0, 0, 0, 0, 0, 0
