@@ -926,8 +926,8 @@ else:
             if not heeft_handmatig_invoer and max_lengte == 13550:
                 max_dw6 = min(12, rest_600 // 2)
                 max_dw7 = min(12, rest_750 // 2) if rest_600 == 0 else 0
+                max_c_cp3 = min(6, hoofd_cp3) if (rest_600 + rest_750) == 0 else 0
                 max_c_ibc = min(8, hoofd_ibc) if (rest_600 + rest_750 + hoofd_cp3) == 0 else 0
-                max_c_cp3 = min(8, hoofd_cp3) if (rest_600 + rest_750 + hoofd_ibc) == 0 else 0
                 halv_opties = (False, True) if mag_afstapelen else (False,)
                 for dw6 in range(0, max_dw6 + 1):
                     for dw7 in range(0, max_dw7 + 1):
