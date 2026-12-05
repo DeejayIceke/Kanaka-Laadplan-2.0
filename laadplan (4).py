@@ -775,7 +775,7 @@ else:
         for _ in range(ibc_c):
             lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": True, "kg": 1000})
         rest_ibc = hoofd_ibc - ibc_c
-        if ibc_geschrankt:
+        if locals().get("geschrankt_ibc") or locals().get("ibc_geschrankt") or locals().get("geschrankt") or globals().get("geschrankt_ibc") or globals().get("ibc_geschrankt") or globals().get("geschrankt"):
             for k in range(rest_ibc):
                 paar_nr = k // 2
                 is_eerste = (k % 2 == 0)
