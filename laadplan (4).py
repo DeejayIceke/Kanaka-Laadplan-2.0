@@ -778,6 +778,25 @@ else:
             lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": False, "kg": 1000})
 
         return lijst
+    achter_lijst = []
+    if handmatig_modus:
+        tijdelijk_laad = laad_lijst.copy()
+        laad_lijst = []
+        achter_items = (
+            ("CP3", as_a_cp3, "Lang", c_a_cp3),
+            ("CP7_600", as_a_cp7_600, richting_a_cp7_600, c_a_cp7_600),
+            ("CP7_750", as_a_cp7_750, richting_a_cp7_750, c_a_cp7_750),
+            ("IBC", as_a_ibc, "Lang", c_a_ibc),
+            ("Maatwerk", as_a_mw, "Lang", c_a_mw),
+        )
+        for art, aantal, richt, is_centr in achter_items:
+            if aantal > 0 and not is_centr:
+                voeg_partij_toe_aslast(art, aantal, richt, centraal=False)
+        for art, aantal, richt, is_centr in achter_items:
+            if aantal > 0 and is_centr:
+                voeg_partij_toe_aslast(art, aantal, richt, centraal=True)
+        achter_lijst = laad_lijst
+        laad_lijst = tijdelijk_laad
 
     def bereken_variant(dwars_600=0, dwars_750=0, mag_halveren=True, dwars_1h_600=0, centr_ibc=0, centr_cp3=0):
         d6 = max(0, (rest_600 // 2) - dwars_600)
