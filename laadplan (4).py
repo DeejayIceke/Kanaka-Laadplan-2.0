@@ -772,21 +772,14 @@ else:
             lijst.append({"naam": "Maatwerk", "naam_puur": "Maatwerk", "L": mw_i["lengte"], "B": mw_i["breedte"], "kleur": "#7f8c8d", "force_midden": False, "kg": mw_i["gewicht"]})
 
         ibc_c = min(centr_ibc, hoofd_ibc)
-        for _ in range(ibc_c):
-            lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": True, "kg": 1000})
-        rest_ibc = hoofd_ibc - ibc_c
         ibc_kg = product_info["IBC"]["gewicht"]
-        for _ in range(rest_ibc):
+        for _ in range(ibc_c):
+            lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": True, "kg": ibc_kg})
+        for _ in range(hoofd_ibc - ibc_c):
             lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": False, "kg": ibc_kg, "geschrankt": ibc_cp1_geschrankt})
 
-
-                else:
-                    lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1200, "B": 1000, "kleur": "#f1c40f", "force_midden": False, "kg": ibc_kg})
-        else:
-            for _ in range(rest_ibc):
-                lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": False, "kg": ibc_kg})
-
         return lijst
+
     def simuleer_lengte_trekas_zw(lijst):
         xo, xb, bo, bb, ibc_t, i = 0, 0, 0, 0, 0, 0
         hoogte_o, hoogte_b, hoogte_fouten = 0, 0, 0
