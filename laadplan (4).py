@@ -776,12 +776,10 @@ else:
             lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": True, "kg": 1000})
         rest_ibc = hoofd_ibc - ibc_c
         ibc_kg = product_info["IBC"]["gewicht"]
-        if ibc_cp1_geschrankt:
-            for k in range(rest_ibc):
-                paar_nr = k // 2
-                is_eerste = (k % 2 == 0)
-                if (paar_nr % 2 == 0 and is_eerste) or (paar_nr % 2 == 1 and not is_eerste):
-                    lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": False, "kg": ibc_kg})
+        puur_ibc = "IBC_SCHRANK" if ibc_cp1_geschrankt else "IBC"
+        for _ in range(rest_ibc):
+            lijst.append({"naam": "IBC", "naam_puur": puur_ibc, "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": False, "kg": ibc_kg})
+
                 else:
                     lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1200, "B": 1000, "kleur": "#f1c40f", "force_midden": False, "kg": ibc_kg})
         else:
