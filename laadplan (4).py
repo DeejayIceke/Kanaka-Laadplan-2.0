@@ -775,17 +775,18 @@ else:
         for _ in range(ibc_c):
             lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": True, "kg": 1000})
         rest_ibc = hoofd_ibc - ibc_c
-           if ibc_cp1_geschrankt:
+        ibc_kg = product_info["IBC"]["gewicht"]
+        if ibc_cp1_geschrankt:
             for k in range(rest_ibc):
                 paar_nr = k // 2
                 is_eerste = (k % 2 == 0)
                 if (paar_nr % 2 == 0 and is_eerste) or (paar_nr % 2 == 1 and not is_eerste):
-                    lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": False, "kg": 1000})
+                    lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": False, "kg": ibc_kg})
                 else:
-                    lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1200, "B": 1000, "kleur": "#f1c40f", "force_midden": False, "kg": 1000})
+                    lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1200, "B": 1000, "kleur": "#f1c40f", "force_midden": False, "kg": ibc_kg})
         else:
             for _ in range(rest_ibc):
-                lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": False, "kg": 1000})
+                lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": False, "kg": ibc_kg})
 
         return lijst
     def simuleer_lengte_trekas_zw(lijst):
