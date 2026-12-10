@@ -959,7 +959,8 @@ else:
         cp3_vooraan = 1 if (lijst and lijst[0]["naam_puur"] == "CP3" and lijst[0]["kg"] == 1000) else 0
         return (past, -h_fouten, trekas_ok, tridem_ok, -aantal_2h, naast_elkaar, -centrale_blokken, cp3_vooraan, -rij_verschil, k_len // 300, zw_groen, -zw_afwijking)
 
-    beste_lijst = bereken_variant(0, 0, mag_halveren=mag_afstapelen)
+    start_cp3_eerst = bool(st.session_state.get("auto_cp3_eerst", False)) if (handmatig_modus and mag_afstapelen) else False
+    beste_lijst = bereken_variant(0, 0, mag_halveren=mag_afstapelen, cp3_eerst=start_cp3_eerst)
     if uitvloeren:
         beste_score = score_afstapelen(beste_lijst) if mag_afstapelen else score_kandidaat(beste_lijst)
         k_len_basis, _, _, _, _ = simuleer_lengte_trekas_zw(beste_lijst)
@@ -989,6 +990,9 @@ else:
                                         beste_score = sc
 
     laad_lijst = beste_lijst
+    if not handmatig_modus:
+        st.session_state["auto_cp3_eerst"] = bool(beste_lijst and beste_lijst[0]["naam_puur"] == "CP3")
+
 
 fig, ax = plt.subplots(figsize=(15, 4.1))
 ax.set_xlim(0, max_lengte)
