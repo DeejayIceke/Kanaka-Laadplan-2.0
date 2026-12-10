@@ -602,6 +602,7 @@ if handmatig_modus:
                 if as_a_cp7_600 > 0:
                     richting_a_cp7_600 = st.radio("Richting ACH (600):", ("Lang (1400x1100)", "Smal (1100x1400)"), key=f"r_a_cp7_600_{st.session_state.reset_id}")
                     c_a_cp7_600 = (st.radio("CP7 600 ACH plaatsing:", ("Centraal", "Naast elkaar"), key=f"ca_600_{st.session_state.reset_id}") == "Centraal")
+                    afstapelen_a_cp7_600 = st.checkbox("Afstapelen (1H)", value=False, key="afst_a_600")
         with v_col3:
             if pallets_cp7_750_totaal > 0:
                 as_v_cp7_750 = st.number_input("CP7 750 VOR", min_value=0, max_value=pallets_cp7_750_totaal, value=0, step=1, key=f"v_cp7_750_{st.session_state.reset_id}") or 0
@@ -875,12 +876,23 @@ else:
             ("IBC", as_a_ibc, "Lang", c_a_ibc),
             ("Maatwerk", as_a_mw, "Lang", c_a_mw),
         )
+        afstapelen_a_cp7_600 = locals().get("afstapelen_a_cp7_600", False)
+        l_600, b_600 = (1100, 1400) if richting_a_cp7_600.startswith("Smal") else (1400, 1100)
         for art, aantal, richt, is_centr in achter_items:
             if aantal > 0 and not is_centr:
-                voeg_partij_toe_aslast(art, aantal, richt, centraal=False)
+                if art == "CP7_600" and afstapelen_a_cp7_600:
+                    for _ in range(aantal):
+                        laad_lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": l_600, "B": b_600, "kleur": "#2ecc71", "force_midden": False, "kg": 600})
+                else:
+                    voeg_partij_toe_aslast(art, aantal, richt, centraal=False)
         for art, aantal, richt, is_centr in achter_items:
             if aantal > 0 and is_centr:
-                voeg_partij_toe_aslast(art, aantal, richt, centraal=True)
+                if art == "CP7_600" and afstapelen_a_cp7_600:
+                    for _ in range(aantal):
+                        laad_lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": l_600, "B": b_600, "kleur": "#2ecc71", "force_midden": True, "kg": 600})
+                else:
+                    voeg_partij_toe_aslast(art, aantal, richt, centraal=True)
+
         achter_lijst = laad_lijst
         laad_lijst = tijdelijk_laad
 
