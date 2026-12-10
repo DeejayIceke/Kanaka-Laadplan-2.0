@@ -612,7 +612,8 @@ if handmatig_modus:
                 as_a_cp7_750 = st.number_input("CP7 750 ACH", min_value=0, max_value=pallets_cp7_750_totaal - as_v_cp7_750, value=0, step=1, key=f"a_cp7_750_{st.session_state.reset_id}") or 0
                 if as_a_cp7_750 > 0:
                     richting_a_cp7_750 = st.radio("Richting ACH (750):", ("Lang (1400x1150)", "Smal (1150x1400)"), key=f"r_a_cp7_750_{st.session_state.reset_id}")
-                    c_a_cp7_750 = (st.radio("CP7 750 ACH plaatsing:", ("Centraal", "Naast elkaar"), key=f"ca_750_{st.session_state.reset_id}") == "Centraal")
+                    afstapelen_a_cp7_750 = st.checkbox("Afstapelen (1H)", value=False, key="afst_a_750")
+
         with v_col4:
             if pallets_ibc > 0:
                 as_v_ibc = st.number_input(f"{ibc_cp1_type} VOR", min_value=0, max_value=pallets_ibc, value=0, step=1, key=f"v_ibc_{st.session_state.reset_id}") or 0
@@ -876,22 +877,21 @@ else:
             ("IBC", as_a_ibc, "Lang", c_a_ibc),
             ("Maatwerk", as_a_mw, "Lang", c_a_mw),
         )
-        afstapelen_a_cp7_600 = locals().get("afstapelen_a_cp7_600", False)
-        l_600, b_600 = (1100, 1400) if richting_a_cp7_600.startswith("Smal") else (1400, 1100)
-        for art, aantal, richt, is_centr in achter_items:
-            if aantal > 0 and not is_centr:
-                if art == "CP7_600" and afstapelen_a_cp7_600:
-                    for _ in range(aantal):
-                        laad_lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": l_600, "B": b_600, "kleur": "#2ecc71", "force_midden": False, "kg": 600})
-                else:
-                    voeg_partij_toe_aslast(art, aantal, richt, centraal=False)
-        for art, aantal, richt, is_centr in achter_items:
-            if aantal > 0 and is_centr:
-                if art == "CP7_600" and afstapelen_a_cp7_600:
-                    for _ in range(aantal):
-                        laad_lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": l_600, "B": b_600, "kleur": "#2ecc71", "force_midden": True, "kg": 600})
-                else:
-                    voeg_partij_toe_aslast(art, aantal, richt, centraal=True)
+        afst_map = {
+            "CP7_600": (locals().get("afstapelen_a_cp7_600", False), richting_a_cp7_600, "CP7 600 (1H)", 1400, 1100, "#2ecc71", 600),
+            "CP7_750": (locals().get("afstapelen_a_cp7_750", False), richting_a_cp7_750, "CP7 750 (1H)", 1400, 1150, "#ff7675", 750),
+        }
+        for is_centr_doel in (False, True):
+            for art, aantal, richt, is_centr in achter_items:
+                if aantal > 0 and bool(is_centr) == is_centr_doel:
+                    cfg = afst_map.get(art)
+                    if cfg and cfg[0]:
+                        _, r_txt, lbl, l_lang, b_lang, kleur, kg = cfg
+                        l_use, b_use = (b_lang, l_lang) if r_txt.startswith("Smal") else (l_lang, b_lang)
+                        for _ in range(aantal):
+                            laad_lijst.append({"naam": lbl, "naam_puur": art, "L": l_use, "B": b_use, "kleur": kleur, "force_midden": is_centr_doel, "kg": kg})
+                    else:
+                        voeg_partij_toe_aslast(art, aantal, richt, centraal=is_centr_doel)
 
         achter_lijst = laad_lijst
         laad_lijst = tijdelijk_laad
