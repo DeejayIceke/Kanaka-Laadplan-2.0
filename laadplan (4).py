@@ -956,7 +956,7 @@ else:
         aantal_2h = sum(1 for it in lijst if "(2H)" in it["naam"] or "op 750" in it["naam"])
         zw_groen = 1 if (6200 <= k_zw <= 7600) else 0
         zw_afwijking = abs(k_zw - 6900) if k_zw > 0 else 0
-        return (past, -h_fouten, trekas_ok, tridem_ok, -rij_verschil, naast_elkaar, -centrale_blokken, -aantal_2h, k_len // 300, zw_groen, -zw_afwijking)
+        return (past, -h_fouten, trekas_ok, tridem_ok, -aantal_2h, -rij_verschil, naast_elkaar, -centrale_blokken, k_len // 300, zw_groen, -zw_afwijking)
 
     beste_lijst = bereken_variant(0, 0, mag_halveren=mag_afstapelen)
     if uitvloeren:
@@ -970,6 +970,9 @@ else:
                 max_c_cp3 = min(6, hoofd_cp3) if (rest_600 + rest_750) == 0 else 0
                 max_c_ibc = min(8, hoofd_ibc) if (rest_600 + rest_750 + hoofd_cp3) == 0 else 0
                 halv = mag_afstapelen
+                if halv and (rest_600 + rest_750) > 0:
+                    max_dw6 = min(1, max_dw6)
+                    max_dw7 = min(1, max_dw7)
                 cp3_opties = (False, True) if (halv and pallets_cp3 > 0 and product_info["CP3"]["gewicht"] == 1000) else (False,)
                 for dw6 in range(0, max_dw6 + 1):
                     for dw7 in range(0, max_dw7 + 1):
@@ -985,7 +988,6 @@ else:
                                         beste_score = sc
 
     laad_lijst = beste_lijst
-
 
 fig, ax = plt.subplots(figsize=(15, 4.1))
 ax.set_xlim(0, max_lengte)
