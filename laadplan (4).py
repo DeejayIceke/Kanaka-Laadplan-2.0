@@ -612,6 +612,8 @@ if handmatig_modus:
                 as_a_cp7_750 = st.number_input("CP7 750 ACH", min_value=0, max_value=pallets_cp7_750_totaal - as_v_cp7_750, value=0, step=1, key=f"a_cp7_750_{st.session_state.reset_id}") or 0
                 if as_a_cp7_750 > 0:
                     richting_a_cp7_750 = st.radio("Richting ACH (750):", ("Lang (1400x1150)", "Smal (1150x1400)"), key=f"r_a_cp7_750_{st.session_state.reset_id}")
+                    c_a_cp7_750_keuze = st.radio("CP7 750 ACH plaatsing:", ["Centraal", "Naast elkaar"], index=1, key="c_a_750_radio")
+                    c_a_cp7_750 = (c_a_cp7_750_keuze == "Centraal")
                     afstapelen_a_cp7_750 = st.checkbox("Afstapelen (1H)", value=False, key="afst_a_750")
 
         with v_col4:
