@@ -750,10 +750,13 @@ else:
             lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": 1100, "B": 1400, "kleur": "#2ecc71", "force_midden": True, "kg": 600})
 
         enkel_centraal = (e_600 + e_750 == 1) and ((d_600 + d_750 + mix_600_op_750) % 2 == 0)
-        for _ in range(e_600):
-            lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": 1400, "B": 1100, "kleur": "#2ecc71", "force_midden": enkel_centraal, "kg": 600})
-        for _ in range(e_750):
-            lijst.append({"naam": "CP7 750 (1H)", "naam_puur": "CP7_750", "L": 1400, "B": 1150, "kleur": "#ff7675", "force_midden": enkel_centraal, "kg": 750})
+        enkel_na_cp3 = enkel_centraal and (cp3_zwaar > 0)
+
+        if not enkel_na_cp3:
+            for _ in range(e_600):
+                lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": 1400, "B": 1100, "kleur": "#2ecc71", "force_midden": enkel_centraal, "kg": 600})
+            for _ in range(e_750):
+                lijst.append({"naam": "CP7 750 (1H)", "naam_puur": "CP7_750", "L": 1400, "B": 1150, "kleur": "#ff7675", "force_midden": enkel_centraal, "kg": 750})
 
         cp3_c_zwaar = min(centr_cp3, cp3_zwaar)
         cp3_c_licht = min(max(0, centr_cp3 - cp3_c_zwaar), cp3_licht)
@@ -766,6 +769,12 @@ else:
             lijst.append({"naam": "CP3", "naam_puur": "CP3", "L": 1150, "B": 1150, "kleur": "#3498db", "force_midden": False, "kg": 1000})
         for _ in range(cp3_licht - cp3_c_licht):
             lijst.append({"naam": "CP3", "naam_puur": "CP3", "L": 1150, "B": 1150, "kleur": "#3498db", "force_midden": False, "kg": 500})
+
+        if enkel_na_cp3:
+            for _ in range(e_600):
+                lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": 1100, "B": 1400, "kleur": "#2ecc71", "force_midden": True, "kg": 600})
+            for _ in range(e_750):
+                lijst.append({"naam": "CP7 750 (1H)", "naam_puur": "CP7_750", "L": 1150, "B": 1400, "kleur": "#ff7675", "force_midden": True, "kg": 750})
 
         for _ in range(hoofd_mw):
             mw_i = product_info["Maatwerk"]
