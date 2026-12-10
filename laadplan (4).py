@@ -956,7 +956,8 @@ else:
         aantal_2h = sum(1 for it in lijst if "(2H)" in it["naam"] or "op 750" in it["naam"])
         zw_groen = 1 if (6200 <= k_zw <= 7600) else 0
         zw_afwijking = abs(k_zw - 6900) if k_zw > 0 else 0
-        return (past, -h_fouten, trekas_ok, tridem_ok, -aantal_2h, naast_elkaar, -centrale_blokken, -rij_verschil, k_len // 300, zw_groen, -zw_afwijking)
+        cp3_vooraan = 1 if (lijst and lijst[0]["naam_puur"] == "CP3" and lijst[0]["kg"] == 1000) else 0
+        return (past, -h_fouten, trekas_ok, tridem_ok, -aantal_2h, naast_elkaar, -centrale_blokken, cp3_vooraan, -rij_verschil, k_len // 300, zw_groen, -zw_afwijking)
 
     beste_lijst = bereken_variant(0, 0, mag_halveren=mag_afstapelen)
     if uitvloeren:
