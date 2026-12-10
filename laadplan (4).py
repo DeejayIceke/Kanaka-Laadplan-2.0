@@ -714,16 +714,31 @@ elif not handmatig_modus and rest_600 >= 36 and rest_750 == 0 and hoofd_cp3 == 0
     rest_600 -= 4
     voeg_partij_toe("CP7_600", rest_600)
 else:
-    def bouw_auto_lijst(d_750, e_750, d_600, e_600, mix_600_op_750=0, dwars_600=0, dwars_750=0, dwars_1h_600=0, centr_ibc=0, centr_cp3=0):
+    def bouw_auto_lijst(d_750, e_750, d_600, e_600, mix_600_op_750=0, dwars_600=0, dwars_750=0, dwars_1h_600=0, centr_ibc=0, centr_cp3=0, cp3_eerst=False):
         lijst = []
+        heeft_pdf_cp3 = pdf_d and (pdf_d["cp3_500"] + pdf_d["cp3_1000"] == pallets_cp3) and (hoofd_cp3 == pallets_cp3)
+        cp3_licht = pdf_d["cp3_500"] if heeft_pdf_cp3 else (hoofd_cp3 if product_info["CP3"]["gewicht"] == 500 else 0)
+        cp3_zwaar = pdf_d["cp3_1000"] if heeft_pdf_cp3 else (hoofd_cp3 if product_info["CP3"]["gewicht"] == 1000 else 0)
+
+        def voeg_cp3_toe():
+            cp3_c_zwaar = min(centr_cp3, cp3_zwaar)
+            cp3_c_licht = min(max(0, centr_cp3 - cp3_c_zwaar), cp3_licht)
+            for _ in range(cp3_c_zwaar):
+                lijst.append({"naam": "CP3", "naam_puur": "CP3", "L": 1150, "B": 1150, "kleur": "#3498db", "force_midden": True, "kg": 1000})
+            for _ in range(cp3_c_licht):
+                lijst.append({"naam": "CP3", "naam_puur": "CP3", "L": 1150, "B": 1150, "kleur": "#3498db", "force_midden": True, "kg": 500})
+            for _ in range(cp3_zwaar - cp3_c_zwaar):
+                lijst.append({"naam": "CP3", "naam_puur": "CP3", "L": 1150, "B": 1150, "kleur": "#3498db", "force_midden": False, "kg": 1000})
+            for _ in range(cp3_licht - cp3_c_licht):
+                lijst.append({"naam": "CP3", "naam_puur": "CP3", "L": 1150, "B": 1150, "kleur": "#3498db", "force_midden": False, "kg": 500})
+
+        if cp3_eerst:
+            voeg_cp3_toe()
+
         for _ in range(dwars_600):
             lijst.append({"naam": "CP7 600 (2H)", "naam_puur": "CP7_600", "L": 1100, "B": 1400, "kleur": "#1b5e20", "force_midden": True, "kg": 1200})
         for _ in range(dwars_750):
             lijst.append({"naam": "CP7 750 (2H)", "naam_puur": "CP7_750", "L": 1150, "B": 1400, "kleur": "#c0392b", "force_midden": True, "kg": 1500})
-
-        heeft_pdf_cp3 = pdf_d and (pdf_d["cp3_500"] + pdf_d["cp3_1000"] == pallets_cp3) and (hoofd_cp3 == pallets_cp3)
-        cp3_licht = pdf_d["cp3_500"] if heeft_pdf_cp3 else (hoofd_cp3 if product_info["CP3"]["gewicht"] == 500 else 0)
-        cp3_zwaar = pdf_d["cp3_1000"] if heeft_pdf_cp3 else (hoofd_cp3 if product_info["CP3"]["gewicht"] == 1000 else 0)
 
         totaal_dubbel = d_750 + d_600 + mix_600_op_750
         heeft_al_voor = (as_v_cp7_600 + as_v_cp7_750 + as_v_cp3 + as_v_ibc + as_v_mw + dwars_600 + dwars_750) > 0
@@ -750,31 +765,13 @@ else:
             lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": 1100, "B": 1400, "kleur": "#2ecc71", "force_midden": True, "kg": 600})
 
         enkel_centraal = (e_600 + e_750 == 1) and ((d_600 + d_750 + mix_600_op_750) % 2 == 0)
-        enkel_na_cp3 = enkel_centraal and (cp3_zwaar > 0)
+        for _ in range(e_600):
+            lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": 1400, "B": 1100, "kleur": "#2ecc71", "force_midden": enkel_centraal, "kg": 600})
+        for _ in range(e_750):
+            lijst.append({"naam": "CP7 750 (1H)", "naam_puur": "CP7_750", "L": 1400, "B": 1150, "kleur": "#ff7675", "force_midden": enkel_centraal, "kg": 750})
 
-        if not enkel_na_cp3:
-            for _ in range(e_600):
-                lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": 1400, "B": 1100, "kleur": "#2ecc71", "force_midden": enkel_centraal, "kg": 600})
-            for _ in range(e_750):
-                lijst.append({"naam": "CP7 750 (1H)", "naam_puur": "CP7_750", "L": 1400, "B": 1150, "kleur": "#ff7675", "force_midden": enkel_centraal, "kg": 750})
-
-        cp3_c_zwaar = min(centr_cp3, cp3_zwaar)
-        cp3_c_licht = min(max(0, centr_cp3 - cp3_c_zwaar), cp3_licht)
-        for _ in range(cp3_c_zwaar):
-            lijst.append({"naam": "CP3", "naam_puur": "CP3", "L": 1150, "B": 1150, "kleur": "#3498db", "force_midden": True, "kg": 1000})
-        for _ in range(cp3_c_licht):
-            lijst.append({"naam": "CP3", "naam_puur": "CP3", "L": 1150, "B": 1150, "kleur": "#3498db", "force_midden": True, "kg": 500})
-
-        for _ in range(cp3_zwaar - cp3_c_zwaar):
-            lijst.append({"naam": "CP3", "naam_puur": "CP3", "L": 1150, "B": 1150, "kleur": "#3498db", "force_midden": False, "kg": 1000})
-        for _ in range(cp3_licht - cp3_c_licht):
-            lijst.append({"naam": "CP3", "naam_puur": "CP3", "L": 1150, "B": 1150, "kleur": "#3498db", "force_midden": False, "kg": 500})
-
-        if enkel_na_cp3:
-            for _ in range(e_600):
-                lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": 1100, "B": 1400, "kleur": "#2ecc71", "force_midden": True, "kg": 600})
-            for _ in range(e_750):
-                lijst.append({"naam": "CP7 750 (1H)", "naam_puur": "CP7_750", "L": 1150, "B": 1400, "kleur": "#ff7675", "force_midden": True, "kg": 750})
+        if not cp3_eerst:
+            voeg_cp3_toe()
 
         for _ in range(hoofd_mw):
             mw_i = product_info["Maatwerk"]
@@ -814,8 +811,6 @@ else:
                 i += 1
                 continue
             if (it.get("geschrankt") or (max_breedte == 2350 and it["naam_puur"] == "IBC")) and (i + 1 < len(lijst) and (lijst[i + 1].get("geschrankt") or lijst[i + 1]["naam_puur"] == "IBC")):
-
-
                 if ibc_t % 2 == 0:
                     x1 = max(xo, xb) if ibc_t == 0 else xo
                     x2 = max(xo, xb) if ibc_t == 0 else xb
@@ -860,7 +855,6 @@ else:
         schotel = 2000 + (tot_kg * (1.0 - aandeel_tr))
         trekas = round(2800 + (schotel * 0.72))
         return tot_len, trekas, zw_mm, hoogte_fouten, rij_verschil
-
     achter_lijst = []
     if handmatig_modus:
         tijdelijk_laad = laad_lijst.copy()
@@ -881,7 +875,7 @@ else:
         achter_lijst = laad_lijst
         laad_lijst = tijdelijk_laad
 
-    def bereken_variant(dwars_600=0, dwars_750=0, mag_halveren=True, dwars_1h_600=0, centr_ibc=0, centr_cp3=0):
+    def bereken_variant(dwars_600=0, dwars_750=0, mag_halveren=True, dwars_1h_600=0, centr_ibc=0, centr_cp3=0, cp3_eerst=False):
         d6 = max(0, (rest_600 // 2) - dwars_600)
         e6 = rest_600 % 2
         d7 = max(0, (rest_750 // 2) - dwars_750)
@@ -889,7 +883,7 @@ else:
         mix = 0
 
         if e6 == 1 and e7 == 1:
-            zonder_mix = laad_lijst + bouw_auto_lijst(d7, e7, d6, e6, 0, dwars_600, dwars_750, 0, centr_ibc, centr_cp3) + achter_lijst
+            zonder_mix = laad_lijst + bouw_auto_lijst(d7, e7, d6, e6, 0, dwars_600, dwars_750, 0, centr_ibc, centr_cp3, cp3_eerst) + achter_lijst
             len_zonder, _, _, _, _ = simuleer_lengte_trekas_zw(zonder_mix)
             if len_zonder > effectieve_lengte:
                 e6, e7, mix = 0, 0, 1
@@ -897,14 +891,14 @@ else:
         if mag_halveren:
             while (d6 + d7) > 0:
                 if d7 > 0:
-                    kand = laad_lijst + bouw_auto_lijst(d7 - 1, e7 + 2, d6, e6, mix, dwars_600, dwars_750, 0, centr_ibc, centr_cp3) + achter_lijst
+                    kand = laad_lijst + bouw_auto_lijst(d7 - 1, e7 + 2, d6, e6, mix, dwars_600, dwars_750, 0, centr_ibc, centr_cp3, cp3_eerst) + achter_lijst
                     k_len, _, _, _, _ = simuleer_lengte_trekas_zw(kand)
                     if k_len <= effectieve_lengte:
                         d7 -= 1
                         e7 += 2
                         continue
                 if d6 > 0:
-                    kand = laad_lijst + bouw_auto_lijst(d7, e7, d6 - 1, e6 + 2, mix, dwars_600, dwars_750, 0, centr_ibc, centr_cp3) + achter_lijst
+                    kand = laad_lijst + bouw_auto_lijst(d7, e7, d6 - 1, e6 + 2, mix, dwars_600, dwars_750, 0, centr_ibc, centr_cp3, cp3_eerst) + achter_lijst
                     k_len, _, _, _, _ = simuleer_lengte_trekas_zw(kand)
                     if k_len <= effectieve_lengte:
                         d6 -= 1
@@ -924,7 +918,7 @@ else:
         dw1 = min(dwars_1h_600, e6)
         e6 -= dw1
 
-        return laad_lijst + bouw_auto_lijst(d7, e7, d6, e6, mix, dwars_600, dwars_750, dw1, centr_ibc, centr_cp3) + achter_lijst
+        return laad_lijst + bouw_auto_lijst(d7, e7, d6, e6, mix, dwars_600, dwars_750, dw1, centr_ibc, centr_cp3, cp3_eerst) + achter_lijst
 
     def score_kandidaat(lijst):
         k_len, k_trekas, k_zw, h_fouten, rij_verschil = simuleer_lengte_trekas_zw(lijst)
@@ -956,8 +950,33 @@ else:
         return (past, -h_fouten, trekas_ok, tridem_ok, -rij_verschil, naast_elkaar, -centrale_blokken, -aantal_2h, k_len // 300, zw_groen, -zw_afwijking)
 
     beste_lijst = bereken_variant(0, 0, mag_halveren=mag_afstapelen)
+    if uitvloeren:
+        beste_score = score_afstapelen(beste_lijst) if mag_afstapelen else score_kandidaat(beste_lijst)
+        k_len_basis, _, _, _, _ = simuleer_lengte_trekas_zw(beste_lijst)
+        if k_len_basis <= effectieve_lengte:
+            heeft_handmatig_invoer = (as_v_cp7_600 + as_v_cp7_750 + as_v_cp3 + as_v_ibc + as_v_mw + as_a_cp7_600 + as_a_cp7_750 + as_a_cp3 + as_a_ibc + as_a_mw) > 0
+            if not heeft_handmatig_invoer and max_lengte == 13550:
+                max_dw6 = min(12, rest_600 // 2)
+                max_dw7 = min(12, rest_750 // 2) if rest_600 == 0 else 0
+                max_c_cp3 = min(6, hoofd_cp3) if (rest_600 + rest_750) == 0 else 0
+                max_c_ibc = min(8, hoofd_ibc) if (rest_600 + rest_750 + hoofd_cp3) == 0 else 0
+                halv = mag_afstapelen
+                cp3_opties = (False, True) if (halv and pallets_cp3 > 0 and product_info["CP3"]["gewicht"] == 1000) else (False,)
+                for dw6 in range(0, max_dw6 + 1):
+                    for dw7 in range(0, max_dw7 + 1):
+                        for c_ibc in range(0, max_c_ibc + 1):
+                            for c_cp3 in range(0, max_c_cp3 + 1):
+                                for cp3_v in cp3_opties:
+                                    if dw6 == 0 and dw7 == 0 and c_ibc == 0 and c_cp3 == 0 and not cp3_v:
+                                        continue
+                                    kand = bereken_variant(dw6, dw7, mag_halveren=halv, dwars_1h_600=0, centr_ibc=c_ibc, centr_cp3=c_cp3, cp3_eerst=cp3_v)
+                                    sc = score_afstapelen(kand) if halv else score_kandidaat(kand)
+                                    if sc > beste_score:
+                                        beste_lijst = kand
+                                        beste_score = sc
 
     laad_lijst = beste_lijst
+
 
 fig, ax = plt.subplots(figsize=(15, 4.1))
 ax.set_xlim(0, max_lengte)
