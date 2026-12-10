@@ -926,7 +926,7 @@ else:
 
         return laad_lijst + bouw_auto_lijst(d7, e7, d6, e6, mix, dwars_600, dwars_750, dw1, centr_ibc, centr_cp3) + achter_lijst
 
-    def score_kandidaat(lijst):
+    def score_afstapelen(lijst):
         k_len, k_trekas, k_zw, h_fouten, rij_verschil = simuleer_lengte_trekas_zw(lijst)
         past = 1 if k_len <= effectieve_lengte else 0
         trekas_ok = 1 if k_trekas <= 11500 else 0
@@ -934,15 +934,16 @@ else:
         aandeel_tr = max(0.0, min(1.25, (k_zw - 1600) / (10200 - 1600))) if k_zw > 0 else 0
         k_tridem = round(5200 + (tot_kg * aandeel_tr)) if max_lengte == 13550 else 0
         tridem_ok = 1 if k_tridem <= 24000 else 0
-        lengte_score = (k_len // 300) if (uitvloeren and past == 1) else -k_len
-        enkele_stuks = sum(1 for it in lijst if "(1H)" in it["naam"])
+        naast_elkaar = sum(1 for it in lijst if not it.get("force_midden"))
+        centrale_blokken = sum(1 for it in lijst if it.get("force_midden"))
+        aantal_2h = sum(1 for it in lijst if "(2H)" in it["naam"] or "op 750" in it["naam"])
         zw_groen = 1 if (6200 <= k_zw <= 7600) else 0
         zw_afwijking = abs(k_zw - 6900) if k_zw > 0 else 0
-        return (past, -h_fouten, trekas_ok, tridem_ok, -rij_verschil, zw_groen, lengte_score, -enkele_stuks, -zw_afwijking)
+        return (past, -h_fouten, trekas_ok, tridem_ok, -rij_verschil, naast_elkaar, -centrale_blokken, -aantal_2h, k_len // 300, zw_groen, -zw_afwijking)
 
-    beste_lijst = bereken_variant(0, 0, mag_halveren=False)
+    beste_lijst = bereken_variant(0, 0, mag_halveren=mag_afstapelen)
     if uitvloeren:
-        beste_score = score_kandidaat(beste_lijst)
+        beste_score = score_afstapelen(beste_lijst) if mag_afstapelen else score_kandidaat(beste_lijst)
         k_len_basis, _, _, _, _ = simuleer_lengte_trekas_zw(beste_lijst)
         if k_len_basis <= effectieve_lengte:
             heeft_handmatig_invoer = (as_v_cp7_600 + as_v_cp7_750 + as_v_cp3 + as_v_ibc + as_v_mw + as_a_cp7_600 + as_a_cp7_750 + as_a_cp3 + as_a_ibc + as_a_mw) > 0
@@ -951,21 +952,18 @@ else:
                 max_dw7 = min(12, rest_750 // 2) if rest_600 == 0 else 0
                 max_c_cp3 = min(6, hoofd_cp3) if (rest_600 + rest_750) == 0 else 0
                 max_c_ibc = min(8, hoofd_ibc) if (rest_600 + rest_750 + hoofd_cp3) == 0 else 0
-                halv_opties = (False, True) if mag_afstapelen else (False,)
+                halv = mag_afstapelen
                 for dw6 in range(0, max_dw6 + 1):
                     for dw7 in range(0, max_dw7 + 1):
                         for c_ibc in range(0, max_c_ibc + 1):
                             for c_cp3 in range(0, max_c_cp3 + 1):
-                                for halv in halv_opties:
-                                    max_dw1 = 4 if (halv and rest_600 > 0) else 0
-                                    for dw1 in range(0, max_dw1 + 1):
-                                        if dw6 == 0 and dw7 == 0 and c_ibc == 0 and c_cp3 == 0 and not halv and dw1 == 0:
-                                            continue
-                                        kand = bereken_variant(dw6, dw7, mag_halveren=halv, dwars_1h_600=dw1, centr_ibc=c_ibc, centr_cp3=c_cp3)
-                                        sc = score_kandidaat(kand)
-                                        if sc > beste_score:
-                                            beste_lijst = kand
-                                            beste_score = sc
+                                if dw6 == 0 and dw7 == 0 and c_ibc == 0 and c_cp3 == 0:
+                                    continue
+                                kand = bereken_variant(dw6, dw7, mag_halveren=halv, dwars_1h_600=0, centr_ibc=c_ibc, centr_cp3=c_cp3)
+                                sc = score_afstapelen(kand) if halv else score_kandidaat(kand)
+                                if sc > beste_score:
+                                    beste_lijst = kand
+                                    beste_score = sc
 
     laad_lijst = beste_lijst
 
