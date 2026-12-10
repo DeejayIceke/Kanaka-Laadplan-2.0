@@ -926,7 +926,7 @@ else:
 
         return laad_lijst + bouw_auto_lijst(d7, e7, d6, e6, mix, dwars_600, dwars_750, dw1, centr_ibc, centr_cp3) + achter_lijst
 
-    def score_afstapelen(lijst):
+    def score_kandidaat(lijst):
         k_len, k_trekas, k_zw, h_fouten, rij_verschil = simuleer_lengte_trekas_zw(lijst)
         past = 1 if k_len <= effectieve_lengte else 0
         trekas_ok = 1 if k_trekas <= 11500 else 0
@@ -934,12 +934,11 @@ else:
         aandeel_tr = max(0.0, min(1.25, (k_zw - 1600) / (10200 - 1600))) if k_zw > 0 else 0
         k_tridem = round(5200 + (tot_kg * aandeel_tr)) if max_lengte == 13550 else 0
         tridem_ok = 1 if k_tridem <= 24000 else 0
-        naast_elkaar = sum(1 for it in lijst if not it.get("force_midden"))
-        centrale_blokken = sum(1 for it in lijst if it.get("force_midden"))
-        aantal_2h = sum(1 for it in lijst if "(2H)" in it["naam"] or "op 750" in it["naam"])
+        lengte_score = (k_len // 300) if (uitvloeren and past == 1) else -k_len
+        enkele_stuks = sum(1 for it in lijst if "(1H)" in it["naam"])
         zw_groen = 1 if (6200 <= k_zw <= 7600) else 0
         zw_afwijking = abs(k_zw - 6900) if k_zw > 0 else 0
-        return (past, -h_fouten, trekas_ok, tridem_ok, -rij_verschil, naast_elkaar, -centrale_blokken, -aantal_2h, k_len // 300, zw_groen, -zw_afwijking)
+        return (past, -h_fouten, trekas_ok, tridem_ok, -rij_verschil, zw_groen, lengte_score, -enkele_stuks, -zw_afwijking)
 
     beste_lijst = bereken_variant(0, 0, mag_halveren=mag_afstapelen)
     if uitvloeren:
