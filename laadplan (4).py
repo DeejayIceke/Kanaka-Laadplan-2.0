@@ -1023,7 +1023,7 @@ else:
                 if halv and (rest_600 + rest_750) > 0:
                     max_dw6 = min(1, max_dw6)
                     max_dw7 = min(1, max_dw7)
-                cp3_opties = (False, True) if (halv and pallets_cp3 > 0 and product_info["CP3"]["gewicht"] == 1000) else (False,)
+                cp3_opties = (False, True) if (pallets_cp3 > 0) else (False,)
                 for dw6 in range(0, max_dw6 + 1):
                     for dw7 in range(0, max_dw7 + 1):
                         for c_ibc in range(0, max_c_ibc + 1):
