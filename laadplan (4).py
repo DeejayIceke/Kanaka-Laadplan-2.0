@@ -482,11 +482,13 @@ with col_wis:
     uitvloeren_keuze = st.radio(
         "Uitvloeren? (vloerlengte benutten):",
         ("Ja (zonder afstapelen)", "Ja (met afstapelen)", "Nee (compact)"),
+        index=2 if is_container else 0,
         horizontal=True,
-        key=f"uitvloeren_{st.session_state.reset_id}"
+        key=f"uitvloeren_{is_container}_{st.session_state.reset_id}"
     )
     uitvloeren = uitvloeren_keuze.startswith("Ja")
     mag_afstapelen = (uitvloeren_keuze == "Ja (met afstapelen)")
+
 
 col1, col2, col3, col4, col5 = st.columns(5)
 
@@ -765,7 +767,7 @@ else:
                     d_750 -= 1
                     lijst.append({"naam": "CP7 750 (2H)", "naam_puur": "CP7_750", "L": 1400, "B": 1150, "kleur": "#c0392b", "force_midden": True, "kg": 1500})
 
-        if cp7_is_laatst and (e_600 + e_750) == 1 and (d_750 + d_600 + mix_600_op_750) >= 1 and ((d_750 + d_600 + mix_600_op_750) % 2 == 1):
+        if (not is_container or uitvloeren) and cp7_is_laatst and (e_600 + e_750) == 1 and (d_750 + d_600 + mix_600_op_750) >= 1 and ((d_750 + d_600 + mix_600_op_750) % 2 == 1):
             if d_750 >= 1 and e_600 == 1:
                 d_750 -= 1
                 e_600 -= 1
