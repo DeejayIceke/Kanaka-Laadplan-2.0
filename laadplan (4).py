@@ -7,8 +7,7 @@ import base64
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 from PIL import Image, ImageOps, ImageFilter
-    beste_lijst = bereken_variant(0, 0, mag_halveren=mag_afstapelen, cp3_eerst=start_cp3_eerst)
-    if uitvloeren:
+
 try:
     from pillow_heif import register_heif_opener
     register_heif_opener()
