@@ -951,14 +951,14 @@ else:
                 if d7 > 0:
                     kand = laad_lijst + bouw_auto_lijst(d7 - 1, e7 + 2, d6, e6, mix, dwars_600, dwars_750, 0, centr_ibc, centr_cp3, cp3_eerst) + achter_lijst
                     k_len, _, _, _, _ = simuleer_lengte_trekas_zw(kand)
-                    if k_len <= effectieve_lengte:
+        if k_len_basis <= max_lengte + 500:
                         d7 -= 1
                         e7 += 2
                         continue
                 if d6 > 0:
                     kand = laad_lijst + bouw_auto_lijst(d7, e7, d6 - 1, e6 + 2, mix, dwars_600, dwars_750, 0, centr_ibc, centr_cp3, cp3_eerst) + achter_lijst
                     k_len, _, _, _, _ = simuleer_lengte_trekas_zw(kand)
-                    if k_len <= effectieve_lengte:
+        if k_len_basis <= max_lengte + 500:
                         d6 -= 1
                         e6 += 2
                         continue
@@ -1012,18 +1012,16 @@ else:
     beste_lijst = bereken_variant(0, 0, mag_halveren=mag_afstapelen, cp3_eerst=start_cp3_eerst)
     if uitvloeren:
         beste_score = score_afstapelen(beste_lijst) if mag_afstapelen else score_kandidaat(beste_lijst)
-        k_len_basis, _, _, _, _ = simuleer_lengte_trekas_zw(beste_lijst)
-        if k_len_basis <= max_lengte:
-            heeft_handmatig_invoer = (as_v_cp7_600 + as_v_cp7_750 + as_v_cp3 + as_v_ibc + as_v_mw + as_a_cp7_600 + as_a_cp7_750 + as_a_cp3 + as_a_ibc + as_a_mw) > 0
-            if not heeft_handmatig_invoer:
-                max_dw6 = 0 if is_container else min(12, rest_600 // 2)
-                max_dw7 = 0 if is_container else (min(12, rest_750 // 2) if rest_600 == 0 else 0)
-                max_c_cp3 = 0 if is_container else (min(6, hoofd_cp3) if (rest_600 + rest_750) == 0 else 0)
-                max_c_ibc = 0 if is_container else (min(8, hoofd_ibc) if (rest_600 + rest_750 + hoofd_cp3) == 0 else 0)
-                halv = mag_afstapelen
-                if halv and (rest_600 + rest_750) > 0:
-                    max_dw6 = min(1, max_dw6)
-                    max_dw7 = min(1, max_dw7)
+        heeft_handmatig_invoer = (as_v_cp7_600 + as_v_cp7_750 + as_v_cp3 + as_v_ibc + as_v_mw + as_a_cp7_600 + as_a_cp7_750 + as_a_cp3 + as_a_ibc + as_a_mw) > 0
+        if not heeft_handmatig_invoer:
+            max_dw6 = 0 if is_container else min(12, rest_600 // 2)
+            max_dw7 = 0 if is_container else (min(12, rest_750 // 2) if rest_600 == 0 else 0)
+            max_c_cp3 = 0 if is_container else (min(6, hoofd_cp3) if (rest_600 + rest_750) == 0 else 0)
+            max_c_ibc = 0 if is_container else (min(8, hoofd_ibc) if (rest_600 + rest_750 + hoofd_cp3) == 0 else 0)
+            halv = mag_afstapelen
+            if halv and (rest_600 + rest_750) > 0:
+                max_dw6 = min(1, max_dw6)
+                max_dw7 = min(1, max_dw7)
                 cp3_opties = (False, True) if (pallets_cp3 > 0) else (False,)
                 for dw6 in range(0, max_dw6 + 1):
                     for dw7 in range(0, max_dw7 + 1):
