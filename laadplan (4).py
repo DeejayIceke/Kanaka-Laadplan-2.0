@@ -763,7 +763,9 @@ else:
                     d_750 -= 1
                     lijst.append({"naam": "CP7 750 (2H)", "naam_puur": "CP7_750", "L": 1400, "B": 1150, "kleur": "#c0392b", "force_midden": True, "kg": 1500})
 
-        if (e_600 + e_750) == 1 and (d_750 + d_600 + mix_600_op_750) >= 1 and ((d_750 + d_600 + mix_600_op_750) % 2 == 1 or is_container):
+        cp7_is_laatst = (hoofd_cp3 == 0 or cp3_eerst) and (hoofd_ibc == 0) and (hoofd_mw == 0) and ((globals().get("hoofd_bags") or globals().get("pallets_BAGS") or globals().get("aantal_bags") or globals().get("bags_aantal") or 0) == 0)
+        if cp7_is_laatst and (e_600 + e_750) == 1 and (d_750 + d_600 + mix_600_op_750) >= 1 and ((d_750 + d_600 + mix_600_op_750) % 2 == 1 or is_container):
+
             if d_750 >= 1 and e_600 == 1:
                 d_750 -= 1
                 e_600 -= 1
@@ -979,7 +981,7 @@ else:
 
     def score_kandidaat(lijst):
         k_len, k_trekas, k_zw, h_fouten, rij_verschil = simuleer_lengte_trekas_zw(lijst)
-        past = 1 if k_len <= effectieve_lengte else 0
+        past = 1 if k_len <= effectieve_lengte else (0 if k_len <= max_lengte else -1)
         trekas_ok = 1 if k_trekas <= 11500 else 0
         tot_kg = sum(it["kg"] for it in lijst)
         aandeel_tr = max(0.0, min(1.25, (k_zw - 1600) / (10200 - 1600))) if k_zw > 0 else 0
@@ -993,7 +995,7 @@ else:
 
     def score_afstapelen(lijst):
         k_len, k_trekas, k_zw, h_fouten, rij_verschil = simuleer_lengte_trekas_zw(lijst)
-        past = 1 if k_len <= effectieve_lengte else 0
+        past = 1 if k_len <= effectieve_lengte else (0 if k_len <= max_lengte else -1)
         trekas_ok = 1 if k_trekas <= 11500 else 0
         tot_kg = sum(it["kg"] for it in lijst)
         aandeel_tr = max(0.0, min(1.25, (k_zw - 1600) / (10200 - 1600))) if k_zw > 0 else 0
