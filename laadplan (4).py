@@ -8,7 +8,6 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 from PIL import Image, ImageOps, ImageFilter
 
-
 try:
     from pillow_heif import register_heif_opener
     register_heif_opener()
@@ -712,14 +711,15 @@ if handmatig_modus:
 rest_600 = hoofd_cp7_600
 rest_750 = hoofd_cp7_750
 
-if not handmatig_modus and rest_750 >= 36 and rest_600 == 0 and hoofd_cp3 == 0 and hoofd_ibc == 0 and aantal_bags == 0 and max_lengte == 13550:
+if not handmatig_modus and not is_container and rest_750 >= 36 and rest_600 == 0 and hoofd_cp3 == 0 and hoofd_ibc == 0 and aantal_bags == 0 and max_lengte == 13550:
     voeg_partij_toe_aslast("CP7_750", 4, "Smal (1150x1400)", centraal=True)
     rest_750 -= 4
     voeg_partij_toe("CP7_750", rest_750)
-elif not handmatig_modus and rest_600 >= 36 and rest_750 == 0 and hoofd_cp3 == 0 and hoofd_ibc == 0 and aantal_bags == 0 and max_lengte == 13550:
+elif not handmatig_modus and not is_container and rest_600 >= 36 and rest_750 == 0 and hoofd_cp3 == 0 and hoofd_ibc == 0 and aantal_bags == 0 and max_lengte == 13550:
     voeg_partij_toe_aslast("CP7_600", 4, "Smal (1100x1400)", centraal=True)
     rest_600 -= 4
     voeg_partij_toe("CP7_600", rest_600)
+
 else:
     def bouw_auto_lijst(d_750, e_750, d_600, e_600, mix_600_op_750=0, dwars_600=0, dwars_750=0, dwars_1h_600=0, centr_ibc=0, centr_cp3=0, cp3_eerst=False):
         lijst = []
