@@ -951,14 +951,14 @@ else:
                 if d7 > 0:
                     kand = laad_lijst + bouw_auto_lijst(d7 - 1, e7 + 2, d6, e6, mix, dwars_600, dwars_750, 0, centr_ibc, centr_cp3, cp3_eerst) + achter_lijst
                     k_len, _, _, _, _ = simuleer_lengte_trekas_zw(kand)
-        if k_len_basis <= max_lengte + 500:
+                    if k_len <= effectieve_lengte:
                         d7 -= 1
                         e7 += 2
                         continue
                 if d6 > 0:
                     kand = laad_lijst + bouw_auto_lijst(d7, e7, d6 - 1, e6 + 2, mix, dwars_600, dwars_750, 0, centr_ibc, centr_cp3, cp3_eerst) + achter_lijst
                     k_len, _, _, _, _ = simuleer_lengte_trekas_zw(kand)
-        if k_len_basis <= max_lengte + 500:
+                    if k_len <= effectieve_lengte:
                         d6 -= 1
                         e6 += 2
                         continue
