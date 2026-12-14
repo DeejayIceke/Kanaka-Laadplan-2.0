@@ -764,7 +764,7 @@ else:
                     lijst.append({"naam": "CP7 750 (2H)", "naam_puur": "CP7_750", "L": 1400, "B": 1150, "kleur": "#c0392b", "force_midden": True, "kg": 1500})
 
         cp7_is_laatst = (len(achter_lijst) == 0) and (hoofd_cp3 == 0 or cp3_eerst or (hoofd_cp3 % 2 == 0 and (d_600 + d_750 + mix_600_op_750) % 2 == 1)) and (hoofd_ibc == 0) and (hoofd_mw == 0) and ((globals().get("hoofd_bags") or globals().get("pallets_BAGS") or globals().get("aantal_bags") or globals().get("bags_aantal") or 0) == 0)
-        if cp7_is_laatst and (e_600 + e_750) == 1 and (d_750 + d_600 + mix_600_op_750) >= 1 and ((d_750 + d_600 + mix_600_op_750) % 2 == 1 or is_container):
+        if cp7_is_laatst and (e_600 + e_750) == 1 and (d_750 + d_600 + mix_600_op_750) >= 1:
 
             if d_750 >= 1 and e_600 == 1:
                 d_750 -= 1
