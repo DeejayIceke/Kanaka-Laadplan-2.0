@@ -763,7 +763,7 @@ else:
                     lijst.append({"naam": "CP7 750 (2H)", "naam_puur": "CP7_750", "L": 1400, "B": 1150, "kleur": "#c0392b", "force_midden": True, "kg": 1500})
 
         brug_blok = None
-        cp7_is_laatst = (len(achter_lijst) == 0) and (hoofd_cp3 == 0 or cp3_eerst or (hoofd_cp3 % 2 == 0 and (d_600 + d_750 + mix_600_op_750) % 2 == 1)) and (hoofd_ibc == 0) and (hoofd_mw == 0) and ((globals().get("hoofd_bags") or globals().get("pallets_BAGS") or globals().get("aantal_bags") or globals().get("bags_aantal") or 0) == 0)
+        cp7_is_laatst = (dwars_600 == 0 and dwars_750 == 0) and (len(achter_lijst) == 0) and (hoofd_cp3 == 0 or cp3_eerst or (hoofd_cp3 % 2 == 0 and (d_600 + d_750 + mix_600_op_750) % 2 == 1)) and (hoofd_ibc == 0) and (hoofd_mw == 0) and ((globals().get("hoofd_bags") or globals().get("pallets_BAGS") or globals().get("aantal_bags") or globals().get("bags_aantal") or 0) == 0)
 
         if not is_container:
             totaal_dubbel = d_750 + d_600 + mix_600_op_750
@@ -807,6 +807,21 @@ else:
             lijst.append({"naam": "CP7 600 op 750", "naam_puur": "CP7_MIX", "L": 1400, "B": 1150, "kleur": "#c0392b", "force_midden": False, "kg": 1350})
         for _ in range(d_750):
             lijst.append({"naam": "CP7 750 (2H)", "naam_puur": "CP7_750", "L": 1400, "B": 1150, "kleur": "#c0392b", "force_midden": False, "kg": 1500})
+
+        if not is_container:
+            for _ in range(dwars_1h_600):
+                lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": 1100, "B": 1400, "kleur": "#2ecc71", "force_midden": True, "kg": 600})
+
+        enkel_centraal = (e_600 + e_750 == 1) and (((d_600 + d_750 + mix_600_op_750) % 2 == 0) or is_container)
+        enkel_na_cp3 = enkel_centraal and (hoofd_cp3 > 0) and (not cp3_eerst) and (not is_container)
+
+        if not enkel_na_cp3:
+            for _ in range(e_600):
+                l_e6, b_e6 = (1100, 1400) if enkel_centraal else (1400, 1100)
+                lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": l_e6, "B": b_e6, "kleur": "#2ecc71", "force_midden": enkel_centraal, "kg": 600})
+            for _ in range(e_750):
+                l_e7, b_e7 = (1150, 1400) if enkel_centraal else (1400, 1150)
+                lijst.append({"naam": "CP7 750 (1H)", "naam_puur": "CP7_750", "L": l_e7, "B": b_e7, "kleur": "#ff7675", "force_midden": enkel_centraal, "kg": 750})
 
         if not is_container:
             for _ in range(dwars_1h_600):
