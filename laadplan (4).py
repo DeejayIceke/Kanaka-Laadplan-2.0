@@ -1265,10 +1265,16 @@ magazijn.toon_magazijn_tab()
 st.divider()
 st.link_button("💬 Geef een idee, opmerking of vraag door", "mailto:fons.lambaerts@gmail.com?subject=Idee%20of%20aanpassing%20Fons%20Laadplan", type="primary", use_container_width=True)
 
-
-st.divider()
 with st.expander("Laatste updates & verbeteringen", expanded=False):
     st.markdown("""
+    **14-12-2026 — Aparte keuze Baché / Container, Slim Uitvloeren & Brug-stapeling:**
+    - **45ft Baché / Huifoplegger vs. 45ft Container apart te kiezen:** Kies nu apart tussen een *45ft Baché / Huifoplegger* en een *45ft Container*. In containers (45ft, 40ft en 20ft) worden pallets voortaan altijd vanaf het kopschot netjes dubbel (2 naast elkaar) geladen zonder enkele blokken vooraan.
+    - **Standaard 'Nee (compact)' bij containers (makkelijk bijladen):** Bij het kiezen van een 45ft, 40ft of 20ft container springt *Uitvloeren?* automatisch op *Nee (compact)* zodat alles strak vooraan staat als er op een volgende bestemming nog bijgeladen moet worden. Klik op *Ja* om de vloerlengte wel naar achteren uit te vloeren.
+    - **Slimme brug-stapeling bij oneven laatste rij:** Wanneer er achteraan 3 pallets overblijven (1 dubbele + 1 enkele), worden 2 gelijke pallets naast elkaar gezet met de 3e pallet centraal bovenop (verdeeld over beide pallets) voor maximale stabiliteit.
+    - **Afstapelen (1H) in handmatige ACH-modus:** Bij handmatige invoer achteraan (`CP7 600 ACH` en `CP7 750 ACH`) is nu een vinkje toegevoegd om pallets op 1 hoog af te stapelen, inclusief keuze voor *Centraal* of *Naast elkaar* bij CP7 750.
+
+    ---
+
     **25-11-2026 — CP1, Geschrankt laden & Losse Bags:**
     - **CP1 toegevoegd onder IBC / CP1:** Kies in het keuzemenu eenvoudig tussen `1000 kg (IBC)` en `500 kg (CP1)`.
     - **Keuze 'Geschrankt (gedraaid)':** In een 40ft/20ft container worden IBC en CP1 automatisch om en om geschrankt geladen; in een 45ft (en in handmatige modus) is dit nu met één vinkje aan of uit te zetten.
