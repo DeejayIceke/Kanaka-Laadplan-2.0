@@ -1012,7 +1012,7 @@ else:
 
     def score_kandidaat(lijst):
         k_len, k_trekas, k_zw, h_fouten, rij_verschil = simuleer_lengte_trekas_zw(lijst)
-        past = 1 if k_len <= effectieve_lengte else (0 if k_len <= max_lengte else -1)
+        past = 1 if k_len <= max_lengte else 0
         trekas_ok = 1 if k_trekas <= 11500 else 0
         tot_kg = sum(it["kg"] for it in lijst)
         aandeel_tr = max(0.0, min(1.25, (k_zw - 1600) / (10200 - 1600))) if k_zw > 0 else 0
