@@ -797,10 +797,8 @@ else:
         if not is_container:
             for _ in range(dwars_1h_600):
                 lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": 1100, "B": 1400, "kleur": "#2ecc71", "force_midden": True, "kg": 600})
-
-        enkel_centraal = (e_600 + e_750 == 1) and (((d_600 + d_750 + mix_600_op_750) % 2 == 0) or is_container)
-        enkel_na_cp3 = enkel_centraal and (cp3_zwaar > 0) and (not cp3_eerst) and (not is_container)
-
+        enkel_na_cp3 = enkel_centraal and (hoofd_cp3 > 0) and (not cp3_eerst) and (not is_container)
+        
         if not enkel_na_cp3:
             for _ in range(e_600):
                 lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": 1400, "B": 1100, "kleur": "#2ecc71", "force_midden": enkel_centraal, "kg": 600})
