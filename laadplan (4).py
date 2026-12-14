@@ -1039,19 +1039,19 @@ else:
             if halv and (rest_600 + rest_750) > 0:
                 max_dw6 = min(1, max_dw6)
                 max_dw7 = min(1, max_dw7)
-                cp3_opties = (False, True) if (pallets_cp3 > 0) else (False,)
-                for dw6 in range(0, max_dw6 + 1):
-                    for dw7 in range(0, max_dw7 + 1):
-                        for c_ibc in range(0, max_c_ibc + 1):
-                            for c_cp3 in range(0, max_c_cp3 + 1):
-                                for cp3_v in cp3_opties:
-                                    if dw6 == 0 and dw7 == 0 and c_ibc == 0 and c_cp3 == 0 and not cp3_v:
-                                        continue
-                                    kand = bereken_variant(dw6, dw7, mag_halveren=halv, dwars_1h_600=0, centr_ibc=c_ibc, centr_cp3=c_cp3, cp3_eerst=cp3_v)
-                                    sc = score_afstapelen(kand) if halv else score_kandidaat(kand)
-                                    if sc > beste_score:
-                                        beste_lijst = kand
-                                        beste_score = sc
+            cp3_opties = (False, True) if (pallets_cp3 > 0) else (False,)
+            for dw6 in range(0, max_dw6 + 1):
+                for dw7 in range(0, max_dw7 + 1):
+                    for c_ibc in range(0, max_c_ibc + 1):
+                        for c_cp3 in range(0, max_c_cp3 + 1):
+                            for cp3_v in cp3_opties:
+                                if dw6 == 0 and dw7 == 0 and c_ibc == 0 and c_cp3 == 0 and not cp3_v:
+                                    continue
+                                kand = bereken_variant(dw6, dw7, mag_halveren=halv, dwars_1h_600=0, centr_ibc=c_ibc, centr_cp3=c_cp3, cp3_eerst=cp3_v)
+                                sc = score_afstapelen(kand) if halv else score_kandidaat(kand)
+                                if sc > beste_score:
+                                    beste_lijst = kand
+                                    beste_score = sc
 
     laad_lijst = beste_lijst
     if not handmatig_modus:
