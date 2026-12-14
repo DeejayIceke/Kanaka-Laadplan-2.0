@@ -1042,7 +1042,7 @@ else:
 
     start_cp3_eerst = bool(st.session_state.get("auto_cp3_eerst", False)) if (handmatig_modus and mag_afstapelen) else False
     beste_lijst = bereken_variant(0, 0, mag_halveren=mag_afstapelen, cp3_eerst=start_cp3_eerst)
-    if uitvloeren:
+    if True:
         beste_score = score_afstapelen(beste_lijst) if mag_afstapelen else score_kandidaat(beste_lijst)
         heeft_handmatig_invoer = (as_v_cp7_600 + as_v_cp7_750 + as_v_cp3 + as_v_ibc + as_v_mw + as_a_cp7_600 + as_a_cp7_750 + as_a_cp3 + as_a_ibc + as_a_mw) > 0
         if not heeft_handmatig_invoer:
