@@ -748,7 +748,6 @@ else:
             for _ in range(dwars_750):
                 lijst.append({"naam": "CP7 750 (2H)", "naam_puur": "CP7_750", "L": 1150, "B": 1400, "kleur": "#c0392b", "force_midden": True, "kg": 1500})
 
-        brug_blok = None
         if not is_container:
             totaal_dubbel = d_750 + d_600 + mix_600_op_750
             heeft_al_voor = (as_v_cp7_600 + as_v_cp7_750 + as_v_cp3 + as_v_ibc + as_v_mw + dwars_600 + dwars_750) > 0
@@ -763,9 +762,9 @@ else:
                     d_750 -= 1
                     lijst.append({"naam": "CP7 750 (2H)", "naam_puur": "CP7_750", "L": 1400, "B": 1150, "kleur": "#c0392b", "force_midden": True, "kg": 1500})
 
+        brug_blok = None
         cp7_is_laatst = (len(achter_lijst) == 0) and (hoofd_cp3 == 0 or cp3_eerst or (hoofd_cp3 % 2 == 0 and (d_600 + d_750 + mix_600_op_750) % 2 == 1)) and (hoofd_ibc == 0) and (hoofd_mw == 0) and ((globals().get("hoofd_bags") or globals().get("pallets_BAGS") or globals().get("aantal_bags") or globals().get("bags_aantal") or 0) == 0)
         if cp7_is_laatst and (e_600 + e_750) == 1 and (d_750 + d_600 + mix_600_op_750) >= 1:
-
             if d_750 >= 1 and e_600 == 1:
                 d_750 -= 1
                 e_600 -= 1
@@ -797,9 +796,10 @@ else:
         if not is_container:
             for _ in range(dwars_1h_600):
                 lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": 1100, "B": 1400, "kleur": "#2ecc71", "force_midden": True, "kg": 600})
+
         enkel_centraal = (e_600 + e_750 == 1) and (((d_600 + d_750 + mix_600_op_750) % 2 == 0) or is_container)
         enkel_na_cp3 = enkel_centraal and (hoofd_cp3 > 0) and (not cp3_eerst) and (not is_container)
-  
+
         if not enkel_na_cp3:
             for _ in range(e_600):
                 lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": 1400, "B": 1100, "kleur": "#2ecc71", "force_midden": enkel_centraal, "kg": 600})
@@ -990,7 +990,7 @@ else:
         enkele_stuks = sum(1 for it in lijst if "(1H)" in it["naam"])
         zw_groen = 1 if (6200 <= k_zw <= 7600) else 0
         zw_afwijking = abs(k_zw - 6900) if k_zw > 0 else 0
-        return (past, -h_fouten, trekas_ok, tridem_ok, -rij_verschil, zw_groen, lengte_score, -enkele_stuks, -zw_afwijking)
+        return (past, -h_fouten, trekas_ok, tridem_ok, -k_trekas, -rij_verschil, zw_groen, lengte_score, -enkele_stuks, -zw_afwijking)
 
     def score_afstapelen(lijst):
         k_len, k_trekas, k_zw, h_fouten, rij_verschil = simuleer_lengte_trekas_zw(lijst)
