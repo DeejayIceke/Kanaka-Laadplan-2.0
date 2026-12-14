@@ -270,8 +270,6 @@ def verwerk_laadbon_tekst(volledige_tekst, is_foto=False):
 
     return res
 
-
-
     # Fallback voor foto's: lees de vetgedrukte grijze kopbalken (bv. '8 PAL / 6.000 KG')
     kop_res = {
         "cp3_500": 0, "cp3_1000": 0, "cp7_600": 0, "cp7_750": 0, "ibc": 0, "cp1": 0,
@@ -349,7 +347,6 @@ def beste_ocr_tekst_van_beeld(afbeelding):
         if score > beste_score:
             beste_score, beste_tekst = score, tekst
     return beste_tekst
-
 
 def lees_kaneka_bestand(bestand):
     naam = bestand.name.lower()
@@ -441,10 +438,16 @@ with st.expander("📄 Laadbon importeren (PDF of Foto) — Automatisch invullen
 st.write("### 1. Kies container / oplegger:")
 container_type = st.selectbox(
     "1. Kies container:", 
-    ("45ft Container / Bache (13550 x 2426 mm)", "40ft Container (12030 x 2350 mm)", "20ft Container (5898 x 2350 mm)"),
+    (
+        "45ft Baché / Huifoplegger (13550 x 2426 mm)",
+        "45ft Container (13550 x 2426 mm)",
+        "40ft Container (12030 x 2350 mm)",
+        "20ft Container (5898 x 2350 mm)"
+    ),
     label_visibility="collapsed"
 )
 
+is_container = "Container" in container_type
 max_lengte = 13550 if "45ft" in container_type else 12030 if "40ft" in container_type else 5898
 max_breedte = 2426 if "45ft" in container_type else 2350
 marge_achter = 100
@@ -725,8 +728,8 @@ else:
         cp3_zwaar = pdf_d["cp3_1000"] if heeft_pdf_cp3 else (hoofd_cp3 if product_info["CP3"]["gewicht"] == 1000 else 0)
 
         def voeg_cp3_toe():
-            cp3_c_zwaar = min(centr_cp3, cp3_zwaar)
-            cp3_c_licht = min(max(0, centr_cp3 - cp3_c_zwaar), cp3_licht)
+            cp3_c_zwaar = 0 if is_container else min(centr_cp3, cp3_zwaar)
+            cp3_c_licht = 0 if is_container else min(max(0, centr_cp3 - cp3_c_zwaar), cp3_licht)
             for _ in range(cp3_c_zwaar):
                 lijst.append({"naam": "CP3", "naam_puur": "CP3", "L": 1150, "B": 1150, "kleur": "#3498db", "force_midden": True, "kg": 1000})
             for _ in range(cp3_c_licht):
@@ -739,24 +742,48 @@ else:
         if cp3_eerst:
             voeg_cp3_toe()
 
-        for _ in range(dwars_600):
-            lijst.append({"naam": "CP7 600 (2H)", "naam_puur": "CP7_600", "L": 1100, "B": 1400, "kleur": "#1b5e20", "force_midden": True, "kg": 1200})
-        for _ in range(dwars_750):
-            lijst.append({"naam": "CP7 750 (2H)", "naam_puur": "CP7_750", "L": 1150, "B": 1400, "kleur": "#c0392b", "force_midden": True, "kg": 1500})
+        if not is_container:
+            for _ in range(dwars_600):
+                lijst.append({"naam": "CP7 600 (2H)", "naam_puur": "CP7_600", "L": 1100, "B": 1400, "kleur": "#1b5e20", "force_midden": True, "kg": 1200})
+            for _ in range(dwars_750):
+                lijst.append({"naam": "CP7 750 (2H)", "naam_puur": "CP7_750", "L": 1150, "B": 1400, "kleur": "#c0392b", "force_midden": True, "kg": 1500})
 
-        totaal_dubbel = d_750 + d_600 + mix_600_op_750
-        heeft_al_voor = (as_v_cp7_600 + as_v_cp7_750 + as_v_cp3 + as_v_ibc + as_v_mw + dwars_600 + dwars_750) > 0
+        brug_blok = None
+        if not is_container:
+            totaal_dubbel = d_750 + d_600 + mix_600_op_750
+            heeft_al_voor = (as_v_cp7_600 + as_v_cp7_750 + as_v_cp3 + as_v_ibc + as_v_mw + dwars_600 + dwars_750) > 0
+            if totaal_dubbel % 2 == 1 and not heeft_al_voor:
+                if d_600 > 0:
+                    d_600 -= 1
+                    lijst.append({"naam": "CP7 600 (2H)", "naam_puur": "CP7_600", "L": 1400, "B": 1100, "kleur": "#1b5e20", "force_midden": True, "kg": 1200})
+                elif mix_600_op_750 > 0:
+                    mix_600_op_750 -= 1
+                    lijst.append({"naam": "CP7 600 op 750", "naam_puur": "CP7_MIX", "L": 1400, "B": 1150, "kleur": "#c0392b", "force_midden": True, "kg": 1350})
+                elif d_750 > 0:
+                    d_750 -= 1
+                    lijst.append({"naam": "CP7 750 (2H)", "naam_puur": "CP7_750", "L": 1400, "B": 1150, "kleur": "#c0392b", "force_midden": True, "kg": 1500})
 
-        if totaal_dubbel % 2 == 1 and not heeft_al_voor:
-            if d_600 > 0:
-                d_600 -= 1
-                lijst.append({"naam": "CP7 600 (2H)", "naam_puur": "CP7_600", "L": 1400, "B": 1100, "kleur": "#1b5e20", "force_midden": True, "kg": 1200})
-            elif mix_600_op_750 > 0:
-                mix_600_op_750 -= 1
-                lijst.append({"naam": "CP7 600 op 750", "naam_puur": "CP7_MIX", "L": 1400, "B": 1150, "kleur": "#c0392b", "force_midden": True, "kg": 1350})
-            elif d_750 > 0:
+        if (e_600 + e_750) == 1 and (d_750 + d_600 + mix_600_op_750) >= 1 and ((d_750 + d_600 + mix_600_op_750) % 2 == 1 or is_container):
+            if d_750 >= 1 and e_600 == 1:
                 d_750 -= 1
-                lijst.append({"naam": "CP7 750 (2H)", "naam_puur": "CP7_750", "L": 1400, "B": 1150, "kleur": "#c0392b", "force_midden": True, "kg": 1500})
+                e_600 -= 1
+                brug_blok = ("CP7_750", "CP7 750 (1H)", 1400, 1150, "#ff7675", 750, "CP7_750", "CP7 750 (1H)", 1400, 1150, "#ff7675", 750, "+1x CP7 600 BOVENOP", 600)
+            elif d_750 >= 1 and e_750 == 1:
+                d_750 -= 1
+                e_750 -= 1
+                brug_blok = ("CP7_750", "CP7 750 (1H)", 1400, 1150, "#ff7675", 750, "CP7_750", "CP7 750 (1H)", 1400, 1150, "#ff7675", 750, "+1x CP7 750 BOVENOP", 750)
+            elif d_600 >= 1 and e_600 == 1:
+                d_600 -= 1
+                e_600 -= 1
+                brug_blok = ("CP7_600", "CP7 600 (1H)", 1400, 1100, "#2ecc71", 600, "CP7_600", "CP7 600 (1H)", 1400, 1100, "#2ecc71", 600, "+1x CP7 600 BOVENOP", 600)
+            elif mix_600_op_750 >= 1 and e_600 == 1:
+                mix_600_op_750 -= 1
+                e_600 -= 1
+                brug_blok = ("CP7_750", "CP7 750 (1H)", 1400, 1150, "#ff7675", 750, "CP7_600", "CP7 600 (1H)", 1400, 1100, "#2ecc71", 600, "+1x CP7 600 BOVENOP", 600)
+            elif d_600 >= 1 and e_750 == 1:
+                d_600 -= 1
+                e_750 -= 1
+                brug_blok = ("CP7_600", "CP7 600 (1H)", 1400, 1100, "#2ecc71", 600, "CP7_600", "CP7 600 (1H)", 1400, 1100, "#2ecc71", 600, "+1x CP7 750 BOVENOP", 750)
 
         for _ in range(d_600):
             lijst.append({"naam": "CP7 600 (2H)", "naam_puur": "CP7_600", "L": 1400, "B": 1100, "kleur": "#1b5e20", "force_midden": False, "kg": 1200})
@@ -765,17 +792,23 @@ else:
         for _ in range(d_750):
             lijst.append({"naam": "CP7 750 (2H)", "naam_puur": "CP7_750", "L": 1400, "B": 1150, "kleur": "#c0392b", "force_midden": False, "kg": 1500})
 
-        for _ in range(dwars_1h_600):
-            lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": 1100, "B": 1400, "kleur": "#2ecc71", "force_midden": True, "kg": 600})
+        if not is_container:
+            for _ in range(dwars_1h_600):
+                lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": 1100, "B": 1400, "kleur": "#2ecc71", "force_midden": True, "kg": 600})
 
-        enkel_centraal = (e_600 + e_750 == 1) and ((d_600 + d_750 + mix_600_op_750) % 2 == 0)
-        enkel_na_cp3 = enkel_centraal and (cp3_zwaar > 0) and (not cp3_eerst)
+        enkel_centraal = (e_600 + e_750 == 1) and (((d_600 + d_750 + mix_600_op_750) % 2 == 0) or is_container)
+        enkel_na_cp3 = enkel_centraal and (cp3_zwaar > 0) and (not cp3_eerst) and (not is_container)
 
         if not enkel_na_cp3:
             for _ in range(e_600):
                 lijst.append({"naam": "CP7 600 (1H)", "naam_puur": "CP7_600", "L": 1400, "B": 1100, "kleur": "#2ecc71", "force_midden": enkel_centraal, "kg": 600})
             for _ in range(e_750):
                 lijst.append({"naam": "CP7 750 (1H)", "naam_puur": "CP7_750", "L": 1400, "B": 1150, "kleur": "#ff7675", "force_midden": enkel_centraal, "kg": 750})
+
+        if brug_blok:
+            p1, n1, l1, b1, k1, kg1, p2, n2, l2, b2, k2, kg2, lbl_top, kg_top = brug_blok
+            lijst.append({"naam": n1, "naam_puur": p1, "L": l1, "B": b1, "kleur": k1, "force_midden": False, "kg": kg1, "brug_onder": True})
+            lijst.append({"naam": n2, "naam_puur": p2, "L": l2, "B": b2, "kleur": k2, "force_midden": False, "kg": kg2, "brug_boven_lbl": lbl_top, "brug_boven_kg": kg_top})
 
         if not cp3_eerst:
             voeg_cp3_toe()
@@ -790,7 +823,7 @@ else:
             mw_i = product_info["Maatwerk"]
             lijst.append({"naam": "Maatwerk", "naam_puur": "Maatwerk", "L": mw_i["lengte"], "B": mw_i["breedte"], "kleur": "#7f8c8d", "force_midden": False, "kg": mw_i["gewicht"]})
 
-        ibc_c = min(centr_ibc, hoofd_ibc)
+        ibc_c = 0 if is_container else min(centr_ibc, hoofd_ibc)
         ibc_kg = product_info["IBC"]["gewicht"]
         for _ in range(ibc_c):
             lijst.append({"naam": "IBC", "naam_puur": "IBC", "L": 1000, "B": 1200, "kleur": "#f1c40f", "force_midden": True, "kg": ibc_kg})
@@ -845,7 +878,7 @@ else:
                     xo, bo, hoogte_o = xb, 0, 0
                 if xo < xb and h_type > 0 and hoogte_b > 0 and h_type != hoogte_b:
                     hoogte_fouten += 1
-                blokken.append({"x_mid": xo + (it["L"] / 2), "kg": it["kg"]})
+                blokken.append({"x_mid": xo + (it["L"] / 2), "kg": it["kg"] + it.get("brug_boven_kg", 0)})
                 xo += it["L"]
                 bo, hoogte_o = it["B"], h_type
             else:
@@ -853,10 +886,11 @@ else:
                     xb, bb, hoogte_b = xo, 0, 0
                 if xb < xo and h_type > 0 and hoogte_o > 0 and h_type != hoogte_o:
                     hoogte_fouten += 1
-                blokken.append({"x_mid": xb + (it["L"] / 2), "kg": it["kg"]})
+                blokken.append({"x_mid": xb + (it["L"] / 2), "kg": it["kg"] + it.get("brug_boven_kg", 0)})
                 xb += it["L"]
                 bb, hoogte_b = it["B"], h_type
             i += 1
+
 
         tot_len = max(xo, xb)
         rij_verschil = abs(xo - xb)
@@ -980,11 +1014,11 @@ else:
         k_len_basis, _, _, _, _ = simuleer_lengte_trekas_zw(beste_lijst)
         if k_len_basis <= effectieve_lengte:
             heeft_handmatig_invoer = (as_v_cp7_600 + as_v_cp7_750 + as_v_cp3 + as_v_ibc + as_v_mw + as_a_cp7_600 + as_a_cp7_750 + as_a_cp3 + as_a_ibc + as_a_mw) > 0
-            if not heeft_handmatig_invoer and max_lengte == 13550:
-                max_dw6 = min(12, rest_600 // 2)
-                max_dw7 = min(12, rest_750 // 2) if rest_600 == 0 else 0
-                max_c_cp3 = min(6, hoofd_cp3) if (rest_600 + rest_750) == 0 else 0
-                max_c_ibc = min(8, hoofd_ibc) if (rest_600 + rest_750 + hoofd_cp3) == 0 else 0
+            if not heeft_handmatig_invoer:
+                max_dw6 = 0 if is_container else min(12, rest_600 // 2)
+                max_dw7 = 0 if is_container else (min(12, rest_750 // 2) if rest_600 == 0 else 0)
+                max_c_cp3 = 0 if is_container else (min(6, hoofd_cp3) if (rest_600 + rest_750) == 0 else 0)
+                max_c_ibc = 0 if is_container else (min(8, hoofd_ibc) if (rest_600 + rest_750 + hoofd_cp3) == 0 else 0)
                 halv = mag_afstapelen
                 if halv and (rest_600 + rest_750) > 0:
                     max_dw6 = min(1, max_dw6)
@@ -1039,6 +1073,11 @@ def teken_blok(x, y, lengte, breedte, item, kleur_override=None):
     else:
         kleur = kleur_override if kleur_override else item["kleur"]
         ax.add_patch(patches.Rectangle((x, y), lengte, breedte, linewidth=1, edgecolor='white', facecolor=kleur, alpha=0.85))
+    if item.get("brug_boven_lbl") and kleur_override is None:
+        y_top = (max_breedte - breedte) / 2
+        rect_top = patches.Rectangle((x + 80, y_top), lengte - 160, breedte, linewidth=2, linestyle="--", edgecolor="#facc15", facecolor="#1e293b", alpha=0.88, zorder=8)
+        ax.add_patch(rect_top)
+        ax.text(x + lengte / 2, max_breedte / 2, f"{item['brug_boven_lbl']}\n({item['brug_boven_kg']} kg)", color="#fef08a", fontsize=7.5, fontweight="bold", ha="center", va="center", zorder=9)
 
 geplaatste_blokken = []
 x_onder, x_boven, ibc_paar_teller, idx = 0, 0, 0, 0
