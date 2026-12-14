@@ -1012,7 +1012,7 @@ else:
     if uitvloeren:
         beste_score = score_afstapelen(beste_lijst) if mag_afstapelen else score_kandidaat(beste_lijst)
         k_len_basis, _, _, _, _ = simuleer_lengte_trekas_zw(beste_lijst)
-        if k_len_basis <= effectieve_lengte:
+        if k_len_basis <= max_lengte:
             heeft_handmatig_invoer = (as_v_cp7_600 + as_v_cp7_750 + as_v_cp3 + as_v_ibc + as_v_mw + as_a_cp7_600 + as_a_cp7_750 + as_a_cp3 + as_a_ibc + as_a_mw) > 0
             if not heeft_handmatig_invoer:
                 max_dw6 = 0 if is_container else min(12, rest_600 // 2)
