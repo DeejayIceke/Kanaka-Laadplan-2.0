@@ -50,22 +50,25 @@ st.markdown(css_en_header, unsafe_allow_html=True)
 if "actieve_tab" not in st.session_state:
     st.session_state.actieve_tab = "🚛 Laden"
 
-t_col1, t_col2, t_col3 = st.columns(3)
+t_col1, t_col2, t_col3, t_col4 = st.columns(4)
 with t_col1:
     if st.button("🚛 LADEN", type="primary" if st.session_state.actieve_tab == "🚛 Laden" else "secondary", use_container_width=True, key="btn_tab_laden"):
         st.session_state.actieve_tab = "🚛 Laden"
         st.rerun()
 with t_col2:
-    if st.button("📦 STAPELEN / MAGAZIJN", type="primary" if st.session_state.actieve_tab == "📦 Stapelen / Magazijn" else "secondary", use_container_width=True, key="btn_tab_magazijn"):
+    if st.button("📦 STAPELEN", type="primary" if st.session_state.actieve_tab == "📦 Stapelen / Magazijn" else "secondary", use_container_width=True, key="btn_tab_magazijn"):
         st.session_state.actieve_tab = "📦 Stapelen / Magazijn"
         st.rerun()
 with t_col3:
+    if st.button("📅 AGENDA", type="primary" if st.session_state.actieve_tab == "📅 Agenda" else "secondary", use_container_width=True, key="btn_tab_agenda"):
+        st.session_state.actieve_tab = "📅 Agenda"
+        st.rerun()
+with t_col4:
     if st.button("ℹ️ UPDATES", type="primary" if st.session_state.actieve_tab == "ℹ️ Updates" else "secondary", use_container_width=True, key="btn_tab_updates"):
         st.session_state.actieve_tab = "ℹ️ Updates"
         st.rerun()
 
 actieve_tab = st.session_state.actieve_tab
-st.divider()
 
 st.divider()
 
@@ -73,6 +76,112 @@ if actieve_tab == "📦 Stapelen / Magazijn":
     import magazijn
     magazijn.toon_magazijn_tab()
     st.stop()
+
+if actieve_tab == "📅 Agenda":
+    import calendar
+    import datetime
+    import json
+    import os
+
+    st.write("### 📅 Jaaragenda & Ploegindeling")
+    agenda_bestand = "ploegen_agenda.json"
+    if "ploeg_data" not in st.session_state:
+        if os.path.exists(agenda_bestand):
+            try:
+                with open(agenda_bestand, "r", encoding="utf-8") as f:
+                    st.session_state.ploeg_data = json.load(f)
+            except Exception:
+                st.session_state.ploeg_data = {}
+        else:
+            st.session_state.ploeg_data = {}
+
+    vandaag = datetime.date.today()
+    if "gekozen_dag" not in st.session_state:
+        st.session_state.gekozen_dag = vandaag.isoformat()
+
+    jaar_col1, jaar_col2 = st.columns([1, 3])
+    with jaar_col1:
+        gekozen_jaar = st.number_input("Jaar:", min_value=2025, max_value=2035, value=vandaag.year, step=1, key="agenda_jaar")
+    with jaar_col2:
+        st.info("👆 **Tik op een dag** in een maand hieronder om te zien (of in te vullen) wie er die dag in welke ploeg werkt. Dagen met een **•** hebben al een ingevulde planning.")
+
+    # Direct bovenin tonen wie er op de aangeklikte dag werkt
+    dag_obj = datetime.date.fromisoformat(st.session_state.gekozen_dag)
+    dag_nl = ["Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag", "Zondag"][dag_obj.weekday()]
+    huidige_dag_info = st.session_state.ploeg_data.get(st.session_state.gekozen_dag, {
+        "Vroege ploeg": "",
+        "Late ploeg": "",
+        "Dagdienst": "",
+        "Nachtploeg": "",
+        "Opmerking": ""
+    })
+
+    with st.container(border=True):
+        st.markdown(f"#### 👷 Ploegindeling op **{dag_nl} {dag_obj.strftime('%d-%m-%Y')}**")
+        p1, p2, p3, p4 = st.columns(4)
+        with p1:
+            v_ploeg = st.text_area("🌅 Vroege ploeg:", value=huidige_dag_info.get("Vroege ploeg", ""), height=90, key=f"vp_{st.session_state.gekozen_dag}")
+        with p2:
+            l_ploeg = st.text_area("🌆 Late ploeg:", value=huidige_dag_info.get("Late ploeg", ""), height=90, key=f"lp_{st.session_state.gekozen_dag}")
+        with p3:
+            d_ploeg = st.text_area("☀️ Dagdienst:", value=huidige_dag_info.get("Dagdienst", ""), height=90, key=f"dp_{st.session_state.gekozen_dag}")
+        with p4:
+            n_ploeg = st.text_area("🌙 Nachtploeg:", value=huidige_dag_info.get("Nachtploeg", ""), height=90, key=f"np_{st.session_state.gekozen_dag}")
+        opm_dag = st.text_input("📝 Opmerking (bv. verlof / extra vracht):", value=huidige_dag_info.get("Opmerking", ""), key=f"opm_{st.session_state.gekozen_dag}")
+
+        if st.button("💾 Ploegindeling opslaan voor deze dag", type="primary", use_container_width=True, key=f"save_{st.session_state.gekozen_dag}"):
+            st.session_state.ploeg_data[st.session_state.gekozen_dag] = {
+                "Vroege ploeg": v_ploeg,
+                "Late ploeg": l_ploeg,
+                "Dagdienst": d_ploeg,
+                "Nachtploeg": n_ploeg,
+                "Opmerking": opm_dag
+            }
+            try:
+                with open(agenda_bestand, "w", encoding="utf-8") as f:
+                    json.dump(st.session_state.ploeg_data, f, ensure_ascii=False, indent=2)
+            except Exception:
+                pass
+            st.success(f"✅ Ploegindeling opgeslagen voor {dag_nl} {dag_obj.strftime('%d-%m-%Y')}!")
+            st.rerun()
+
+    st.divider()
+    maand_namen = ["Januari", "Februari", "Maart", "April", "Mei", "Juni", "Juli", "Augustus", "September", "Oktober", "November", "December"]
+    cal = calendar.Calendar(firstweekday=0)
+
+    # Toon alle 12 maanden in een overzichtelijk 3-koloms raster (4 rijen van 3 maanden)
+    for rij in range(4):
+        m_cols = st.columns(3)
+        for kol in range(3):
+            maand_nr = rij * 3 + kol + 1
+            with m_cols[kol]:
+                with st.container(border=True):
+                    st.markdown(f"**{maand_namen[maand_nr - 1]} {gekozen_jaar}**")
+                    week_weken = cal.monthdayscalendar(gekozen_jaar, maand_nr)
+                    hdr_cols = st.columns(7)
+                    for idx_d, d_kort in enumerate(["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"]):
+                        hdr_cols[idx_d].markdown(f"<div style='text-align:center;font-size:11px;color:#64748b;font-weight:bold;'>{d_kort}</div>", unsafe_allow_html=True)
+                    for week in week_weken:
+                        d_cols = st.columns(7)
+                        for idx_w, dag_getal in enumerate(week):
+                            if dag_getal == 0:
+                                d_cols[idx_w].write("")
+                            else:
+                                iso_str = f"{gekozen_jaar:04d}-{maand_nr:02d}-{dag_getal:02d}"
+                                is_geselecteerd = (iso_str == st.session_state.gekozen_dag)
+                                info_d = st.session_state.ploeg_data.get(iso_str, {})
+                                heeft_inhoud = any(bool(v.strip()) for v in info_d.values())
+                                label_dag = f"{dag_getal}•" if heeft_inhoud else f"{dag_getal}"
+                                if d_cols[idx_w].button(
+                                    label_dag,
+                                    type="primary" if is_geselecteerd else "secondary",
+                                    use_container_width=True,
+                                    key=f"cal_{iso_str}"
+                                ):
+                                    st.session_state.gekozen_dag = iso_str
+                                    st.rerun()
+    st.stop()
+
 
 if actieve_tab == "ℹ️ Updates":
     st.link_button("💬 Geef een idee, opmerking of vraag door", "mailto:fons.lambaerts@https://gmail.com", type="primary", use_container_width=True)
