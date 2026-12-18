@@ -61,7 +61,10 @@ with t_col2:
         st.rerun()
 with t_col3:
     if st.button("📅 AGENDA", type="primary" if st.session_state.actieve_tab == "📅 Agenda" else "secondary", use_container_width=True, key="btn_tab_agenda"):
+        from zoneinfo import ZoneInfo
+        import datetime
         st.session_state.actieve_tab = "📅 Agenda"
+        st.session_state.gekozen_dag = datetime.datetime.now(ZoneInfo("Europe/Brussels")).date().isoformat()
         st.rerun()
 with t_col4:
     if st.button("ℹ️ UPDATES", type="primary" if st.session_state.actieve_tab == "ℹ️ Updates" else "secondary", use_container_width=True, key="btn_tab_updates"):
@@ -95,7 +98,9 @@ if actieve_tab == "📅 Agenda":
         else:
             st.session_state.ploeg_data = {}
 
-    vandaag = datetime.date.today()
+     from zoneinfo import ZoneInfo
+    vandaag = datetime.datetime.now(ZoneInfo("Europe/Brussels")).date()
+
     if "gekozen_dag" not in st.session_state:
         st.session_state.gekozen_dag = vandaag.isoformat()
 
