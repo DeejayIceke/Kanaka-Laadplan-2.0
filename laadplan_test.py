@@ -45,17 +45,49 @@ css_en_header = (
     "<div class='modern-subtitle'>Containerindeling &amp; live aslast-berekening</div>"
     "</div>"
 )
-tab_laden, tab_stapelen, tab_info = st.tabs(["🚛 Laden", "📦 Stapelen / Magazijn", "ℹ️ Updates"])
+st.markdown(css_en_header, unsafe_allow_html=True)
 
-with tab_laden:
-    # Alles van het laadplan komt hier (4 spaties ingesprongen)
+actieve_tab = st.radio(
+    "Kies onderdeel:",
+    ["🚛 Laden", "📦 Stapelen / Magazijn", "ℹ️ Updates"],
+    horizontal=True,
+    label_visibility="collapsed",
+    key="hoofd_menu_tabs"
+)
+st.divider()
 
-with tab_stapelen:
+if actieve_tab == "📦 Stapelen / Magazijn":
     import magazijn
     magazijn.toon_magazijn_tab()
+    st.stop()
 
-with tab_info:
-    # De expander met updates komt hier
+if actieve_tab == "ℹ️ Updates":
+    st.link_button("💬 Geef een idee, opmerking of vraag door", "mailto:fons.lambaerts@https://gmail.com", type="primary", use_container_width=True)
+    with st.expander("Laatste updates & verbeteringen", expanded=True):
+        st.markdown("""
+        **14-12-2026 — Aparte keuze Baché / Container, Slim Uitvloeren & Brug-stapeling:**
+        - **45ft Baché / Huifoplegger vs. 45ft Container apart te kiezen:** Kies nu apart tussen een *45ft Baché / Huifoplegger* en een *45ft Container*. In containers (45ft, 40ft en 20ft) worden pallets voortaan altijd vanaf het kopschot netjes dubbel (2 naast elkaar) geladen zonder enkele blokken vooraan.
+        - **Standaard 'Nee (compact)' bij containers (makkelijk bijladen):** Bij het kiezen van een 45ft, 40ft of 20ft container springt *Uitvloeren?* automatisch op *Nee (compact)* zodat alles strak vooraan staat als er op een volgende bestemming nog bijgeladen moet worden. Klik op *Ja* om de vloerlengte wel naar achteren uit te vloeren.
+        - **Slimme brug-stapeling bij oneven laatste rij:** Wanneer er achteraan 3 pallets overblijven (1 dubbele + 1 enkele), worden 2 gelijke pallets naast elkaar gezet met de 3e pallet centraal bovenop (verdeeld over beide pallets) voor maximale stabiliteit.
+        - **Afstapelen (1H) in handmatige ACH-modus:** Bij handmatige invoer achteraan (`CP7 600 ACH` en `CP7 750 ACH`) is nu een vinkje toegevoegd om pallets op 1 hoog af te stapelen, inclusief keuze voor *Centraal* of *Naast elkaar* bij CP7 750.
+
+        ---
+
+        **25-11-2026 — CP1, Geschrankt laden & Losse Bags:**
+        - **CP1 toegevoegd onder IBC / CP1:** Kies in het keuzemenu eenvoudig tussen `1000 kg (IBC)` en `500 kg (CP1)`.
+        - **Keuze 'Geschrankt (gedraaid)':** In een 40ft/20ft container worden IBC en CP1 automatisch om en om geschrankt geladen; in een 45ft (en in handmatige modus) is dit nu met één vinkje aan of uit te zetten.
+        - **Losse Bags (zonder pallet):** Nieuw artikel toegevoegd (2 naast elkaar x 2 hoog per rij, inclusief `2 onder + 1 dwars` bij een restant van 3) met instelbaar gewicht per zak.
+
+        ---
+
+        **Eerdere updates — Aslast, Uitvloeren & Handmatige modus:**
+        - **Automatische Aslast- & Zwaartepunt-controle (45ft):** Berekent live de druk op de trekas (max. 11.500 kg) en het tridemstel (max. 24.000 kg) en verdeelt de lading automatisch voor een optimale gewichtsbalans.
+        - **Keuze 'Uitvloeren':** Kies tussen *Ja (zonder afstapelen)*, *Ja (met afstapelen)* of *Nee (compact)* om de vloerlengte slim te benutten en schuiven tijdens transport te voorkomen.
+        - **Handmatig aanpassen (VOR / ACH):** Bepaal zelf per artikel hoeveel pallets er vooraan of achteraan staan, inclusief keuze tussen *Centraal* of *Naast elkaar*.
+        - **Download Laadplan:** Sla het complete laadplan met één klik op als scherpe afbeelding (`fons_laadplan.png`).
+        """)
+    st.stop()
+
 
 st.markdown(css_en_header, unsafe_allow_html=True)
 def verwerk_laadbon_tekst(volledige_tekst, is_foto=False):
