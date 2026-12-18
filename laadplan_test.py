@@ -47,13 +47,26 @@ css_en_header = (
 )
 st.markdown(css_en_header, unsafe_allow_html=True)
 
-actieve_tab = st.radio(
-    "Kies onderdeel:",
-    ["🚛 Laden", "📦 Stapelen / Magazijn", "ℹ️ Updates"],
-    horizontal=True,
-    label_visibility="collapsed",
-    key="hoofd_menu_tabs"
-)
+if "actieve_tab" not in st.session_state:
+    st.session_state.actieve_tab = "🚛 Laden"
+
+t_col1, t_col2, t_col3 = st.columns(3)
+with t_col1:
+    if st.button("🚛 LADEN", type="primary" if st.session_state.actieve_tab == "🚛 Laden" else "secondary", use_container_width=True, key="btn_tab_laden"):
+        st.session_state.actieve_tab = "🚛 Laden"
+        st.rerun()
+with t_col2:
+    if st.button("📦 STAPELEN / MAGAZIJN", type="primary" if st.session_state.actieve_tab == "📦 Stapelen / Magazijn" else "secondary", use_container_width=True, key="btn_tab_magazijn"):
+        st.session_state.actieve_tab = "📦 Stapelen / Magazijn"
+        st.rerun()
+with t_col3:
+    if st.button("ℹ️ UPDATES", type="primary" if st.session_state.actieve_tab == "ℹ️ Updates" else "secondary", use_container_width=True, key="btn_tab_updates"):
+        st.session_state.actieve_tab = "ℹ️ Updates"
+        st.rerun()
+
+actieve_tab = st.session_state.actieve_tab
+st.divider()
+
 st.divider()
 
 if actieve_tab == "📦 Stapelen / Magazijn":
