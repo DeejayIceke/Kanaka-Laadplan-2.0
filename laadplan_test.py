@@ -45,6 +45,18 @@ css_en_header = (
     "<div class='modern-subtitle'>Containerindeling &amp; live aslast-berekening</div>"
     "</div>"
 )
+tab_laden, tab_stapelen, tab_info = st.tabs(["🚛 Laden", "📦 Stapelen / Magazijn", "ℹ️ Updates"])
+
+with tab_laden:
+    # Alles van het laadplan komt hier (4 spaties ingesprongen)
+
+with tab_stapelen:
+    import magazijn
+    magazijn.toon_magazijn_tab()
+
+with tab_info:
+    # De expander met updates komt hier
+
 st.markdown(css_en_header, unsafe_allow_html=True)
 def verwerk_laadbon_tekst(volledige_tekst, is_foto=False):
     res = {
