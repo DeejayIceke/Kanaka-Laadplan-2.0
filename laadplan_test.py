@@ -92,16 +92,15 @@ if actieve_tab == "📅 Agenda":
     anker_maandag = datetime.date(2026, 12, 14)
 
     cyclus_schema = [
-        ["Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Vrij", "Vrij"],          # Week 1
+        ["Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Vrij", "Vrij"],                # Week 1
         ["Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vrij", "Vrij"], # Week 2
-        ["Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Vrij", "Vrij"],          # Week 3
-        ["Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Vroege ploeg", "Vrij"],  # Week 4 (Za vroege)
-        ["Late ploeg", "Late ploeg", "Late ploeg", "Late ploeg", "Vrij", "Vrij", "Vrij"],           # Week 5 (Ma-Do late)
+        ["Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Vrij", "Vrij"],                # Week 3
+        ["Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Vroege ploeg", "Vrij"],        # Week 4 (Za vroege)
+        ["Late ploeg", "Late ploeg", "Late ploeg", "Late ploeg", "Vrij", "Vrij", "Vrij"],                 # Week 5 (Ma-Do late)
         ["Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vrij", "Vrij"], # Week 6
-        ["Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Vrij", "Vrij"],          # Week 7
+        ["Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Vrij", "Vrij"],                # Week 7
     ]
 
-    # Startpositie van iedereen in Week 51 (0 = Cyclusweek 1 ... 6 = Cyclusweek 7, "VAST_DAG" = altijd Ma-Vr dag)
     collega_start = {
         "Fons": 0,
         "Gitte": 1,
@@ -115,6 +114,10 @@ if actieve_tab == "📅 Agenda":
 
     def haal_dienst_collega(naam, datum_obj):
         dag_van_week = datum_obj.weekday()
+        if naam == "Gert" and dag_van_week == 4:
+            return "Vrij (4/5)", 0
+        if naam == "Dennis" and dag_van_week == 2:
+            return "Vrij (4/5)", 0
         offset = collega_start[naam]
         if offset == "VAST_DAG":
             return ("Dagdienst" if dag_van_week < 5 else "Vrij"), 0
@@ -124,7 +127,6 @@ if actieve_tab == "📅 Agenda":
 
     st.write("### 📅 Ploegindeling")
 
-    # 1. Datumkiezer + snelle navigatieknoppen (ideaal voor smartphone)
     huidige_keuze = datetime.date.fromisoformat(st.session_state.gekozen_dag)
     nieuwe_datum = st.date_input(
         "Kies een datum:",
@@ -163,11 +165,13 @@ if actieve_tab == "📅 Agenda":
     dag_nl = dag_namen[dag_obj.weekday()]
     week_nr = dag_obj.isocalendar()[1]
 
-    # Groepeer alle collega's per dienst voor de gekozen dag
     groepen = {"Vroege ploeg": [], "Dagdienst": [], "Late ploeg": [], "Vrij": []}
     for naam in collega_start:
         d_naam, _ = haal_dienst_collega(naam, dag_obj)
-        groepen[d_naam].append(naam)
+        if d_naam == "Vrij (4/5)":
+            groepen["Vrij"].append(f"{naam} (4/5)")
+        else:
+            groepen[d_naam].append(naam)
 
     kleur_map = {
         "Vroege ploeg": ("#0284c7", "🌅"),
@@ -178,7 +182,6 @@ if actieve_tab == "📅 Agenda":
 
     st.markdown(f"#### 👷 Bezetting op **{dag_nl} {dag_obj.strftime('%d-%m-%Y')}** *(Week {week_nr})*")
 
-    # 2. Overzichtskaarten per ploeg op die dag (alles in 1 oogopslag)
     for dienst_titel in ("Vroege ploeg", "Dagdienst", "Late ploeg", "Vrij"):
         leden = groepen[dienst_titel]
         k_hex, k_icoon = kleur_map[dienst_titel]
@@ -202,7 +205,6 @@ if actieve_tab == "📅 Agenda":
 
     st.divider()
 
-    # 3. Jouw eigen weekoverzicht (Ma t/m Zo) onderaan voor snelle controle
     maandag_van_week = dag_obj - datetime.timedelta(days=dag_obj.weekday())
     st.write(f"**Jouw week (Fons — Week {week_nr}):**")
     for i in range(7):
