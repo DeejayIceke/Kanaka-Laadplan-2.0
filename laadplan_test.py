@@ -88,28 +88,43 @@ if actieve_tab == "📅 Agenda":
     if "gekozen_dag" not in st.session_state:
         st.session_state.gekozen_dag = vandaag.isoformat()
 
-    # Ankerpunt: Maandag 14 december 2026 = start Week 51 (Cyclusweek 1 van 7)
+    # Ankerpunt: Maandag 14 december 2026 = start Week 51 (Cyclusweek 1 van 7 voor Fons)
     anker_maandag = datetime.date(2026, 12, 14)
 
     cyclus_schema = [
-        ["Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Vrij", "Vrij"],
-        ["Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vrij", "Vrij"],
-        ["Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Vrij", "Vrij"],
-        ["Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Vroege ploeg", "Vrij"],
-        ["Late ploeg", "Late ploeg", "Late ploeg", "Late ploeg", "Vrij", "Vrij", "Vrij"],
-        ["Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vrij", "Vrij"],
-        ["Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Vrij", "Vrij"],
+        ["Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Vrij", "Vrij"],          # Week 1
+        ["Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vrij", "Vrij"], # Week 2
+        ["Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Vrij", "Vrij"],          # Week 3
+        ["Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Vroege ploeg", "Vrij"],  # Week 4 (Za vroege)
+        ["Late ploeg", "Late ploeg", "Late ploeg", "Late ploeg", "Vrij", "Vrij", "Vrij"],           # Week 5 (Ma-Do late)
+        ["Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vroege ploeg", "Vrij", "Vrij"], # Week 6
+        ["Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Dagdienst", "Vrij", "Vrij"],          # Week 7
     ]
 
-    def haal_dienst_op(datum_obj):
-        dagen_verschil = (datum_obj - anker_maandag).days
-        week_in_cyclus = (dagen_verschil // 7) % 7
+    # Startpositie van iedereen in Week 51 (0 = Cyclusweek 1 ... 6 = Cyclusweek 7, "VAST_DAG" = altijd Ma-Vr dag)
+    collega_start = {
+        "Fons": 0,
+        "Gitte": 1,
+        "Sara": 2,
+        "Marco": 3,
+        "David": 4,
+        "Rudy": 5,
+        "Dennis": 6,
+        "Gert": "VAST_DAG",
+    }
+
+    def haal_dienst_collega(naam, datum_obj):
         dag_van_week = datum_obj.weekday()
+        offset = collega_start[naam]
+        if offset == "VAST_DAG":
+            return ("Dagdienst" if dag_van_week < 5 else "Vrij"), 0
+        dagen_verschil = (datum_obj - anker_maandag).days
+        week_in_cyclus = ((dagen_verschil // 7) + offset) % 7
         return cyclus_schema[week_in_cyclus][dag_van_week], week_in_cyclus + 1
 
-    st.write("### 📅 Ploegindeling — Fons")
+    st.write("### 📅 Ploegindeling")
 
-    # 1. Direct datum kiezen (opent op gsm het grote datumwiel)
+    # 1. Datumkiezer + snelle navigatieknoppen (ideaal voor smartphone)
     huidige_keuze = datetime.date.fromisoformat(st.session_state.gekozen_dag)
     nieuwe_datum = st.date_input(
         "Kies een datum:",
@@ -121,18 +136,25 @@ if actieve_tab == "📅 Agenda":
         st.session_state.gekozen_dag = nieuwe_datum.isoformat()
         st.rerun()
 
-    # 2. Grote bladerknoppen voor met de duim
-    nav1, nav2, nav3 = st.columns(3)
+    nav1, nav2, nav3, nav4, nav5 = st.columns(5)
     with nav1:
-        if st.button("⬅️ -1 Week", use_container_width=True, key="btn_vorige_wk"):
+        if st.button("⏮️ -1 Wk", use_container_width=True, key="btn_vorige_wk"):
             st.session_state.gekozen_dag = (huidige_keuze - datetime.timedelta(days=7)).isoformat()
             st.rerun()
     with nav2:
+        if st.button("⬅️ -1 Dag", use_container_width=True, key="btn_vorige_dag"):
+            st.session_state.gekozen_dag = (huidige_keuze - datetime.timedelta(days=1)).isoformat()
+            st.rerun()
+    with nav3:
         if st.button("📍 Vandaag", type="primary" if huidige_keuze == vandaag else "secondary", use_container_width=True, key="btn_vandaag_mob"):
             st.session_state.gekozen_dag = vandaag.isoformat()
             st.rerun()
-    with nav3:
-        if st.button("+1 Week ➡️", use_container_width=True, key="btn_volgende_wk"):
+    with nav4:
+        if st.button("+1 Dag ➡️", use_container_width=True, key="btn_volgende_dag"):
+            st.session_state.gekozen_dag = (huidige_keuze + datetime.timedelta(days=1)).isoformat()
+            st.rerun()
+    with nav5:
+        if st.button("+1 Wk ⏭️", use_container_width=True, key="btn_volgende_wk"):
             st.session_state.gekozen_dag = (huidige_keuze + datetime.timedelta(days=7)).isoformat()
             st.rerun()
 
@@ -140,7 +162,12 @@ if actieve_tab == "📅 Agenda":
     dag_namen = ["Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag", "Zondag"]
     dag_nl = dag_namen[dag_obj.weekday()]
     week_nr = dag_obj.isocalendar()[1]
-    dienst_naam, cyclus_wk = haal_dienst_op(dag_obj)
+
+    # Groepeer alle collega's per dienst voor de gekozen dag
+    groepen = {"Vroege ploeg": [], "Dagdienst": [], "Late ploeg": [], "Vrij": []}
+    for naam in collega_start:
+        d_naam, _ = haal_dienst_collega(naam, dag_obj)
+        groepen[d_naam].append(naam)
 
     kleur_map = {
         "Vroege ploeg": ("#0284c7", "🌅"),
@@ -148,38 +175,53 @@ if actieve_tab == "📅 Agenda":
         "Late ploeg": ("#d97706", "🌆"),
         "Vrij": ("#475569", "🏠"),
     }
-    badge_kleur, badge_icoon = kleur_map.get(dienst_naam, ("#334155", "👷"))
 
-    # 3. Grote kaart voor de gekozen dag
-    st.markdown(
-        f"<div style='background:{badge_kleur};color:white;padding:16px 18px;border-radius:12px;margin:10px 0;box-shadow:0 4px 12px rgba(0,0,0,0.25);'>"
-        f"<div style='font-size:0.9rem;opacity:0.9;'>{dag_nl} {dag_obj.strftime('%d-%m-%Y')} • Week {week_nr} (Cyclus {cyclus_wk}/7)</div>"
-        f"<div style='font-size:1.5rem;font-weight:800;margin-top:4px;'>{badge_icoon} {dienst_naam.upper()}</div>"
-        f"</div>",
-        unsafe_allow_html=True
-    )
+    st.markdown(f"#### 👷 Bezetting op **{dag_nl} {dag_obj.strftime('%d-%m-%Y')}** *(Week {week_nr})*")
 
-    # 4. Overzicht van heel die week (Ma t/m Zo) onder elkaar
+    # 2. Overzichtskaarten per ploeg op die dag (alles in 1 oogopslag)
+    for dienst_titel in ("Vroege ploeg", "Dagdienst", "Late ploeg", "Vrij"):
+        leden = groepen[dienst_titel]
+        k_hex, k_icoon = kleur_map[dienst_titel]
+        if leden:
+            badges_html = " ".join(
+                f"<span style='display:inline-block;background:{'#facc15' if n == 'Fons' else 'rgba(255,255,255,0.2)'};"
+                f"color:{'#0f172a' if n == 'Fons' else 'white'};padding:5px 12px;border-radius:8px;font-weight:800;font-size:0.95rem;margin:3px;'>"
+                f"{'⭐ ' if n == 'Fons' else ''}{n}</span>"
+                for n in leden
+            )
+        else:
+            badges_html = "<span style='opacity:0.75;font-size:0.9rem;'>Niemand</span>"
+
+        st.markdown(
+            f"<div style='background:{k_hex};color:white;padding:12px 15px;border-radius:11px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,0.2);'>"
+            f"<div style='font-size:0.85rem;font-weight:700;opacity:0.95;margin-bottom:4px;'>{k_icoon} {dienst_titel.upper()} ({len(leden)})</div>"
+            f"<div>{badges_html}</div>"
+            f"</div>",
+            unsafe_allow_html=True
+        )
+
+    st.divider()
+
+    # 3. Jouw eigen weekoverzicht (Ma t/m Zo) onderaan voor snelle controle
     maandag_van_week = dag_obj - datetime.timedelta(days=dag_obj.weekday())
-    st.write(f"**Overzicht Week {week_nr}:**")
+    st.write(f"**Jouw week (Fons — Week {week_nr}):**")
     for i in range(7):
         d_week = maandag_van_week + datetime.timedelta(days=i)
-        d_dienst, _ = haal_dienst_op(d_week)
+        d_dienst, _ = haal_dienst_collega("Fons", d_week)
         k_hex, k_icoon = kleur_map.get(d_dienst, ("#334155", "👷"))
         is_gekozen = (d_week == dag_obj)
         rand = "3px solid #38bdf8" if is_gekozen else "1px solid rgba(148,163,184,0.25)"
         bg = "rgba(56,189,248,0.12)" if is_gekozen else "transparent"
         vandaag_tag = " <span style='color:#38bdf8;font-weight:700;'>(Vandaag)</span>" if d_week == vandaag else ""
         st.markdown(
-            f"<div style='display:flex;justify-content:space-between;align-items:center;padding:10px 14px;margin-bottom:6px;border-radius:10px;border:{rand};background:{bg};'>"
-            f"<div style='font-weight:700;font-size:0.98rem;'>{dag_namen[i]} {d_week.strftime('%d-%m')}{vandaag_tag}</div>"
-            f"<div style='background:{k_hex};color:white;padding:4px 12px;border-radius:8px;font-weight:700;font-size:0.9rem;'>{k_icoon} {d_dienst}</div>"
+            f"<div style='display:flex;justify-content:space-between;align-items:center;padding:8px 12px;margin-bottom:5px;border-radius:9px;border:{rand};background:{bg};'>"
+            f"<div style='font-weight:700;font-size:0.92rem;'>{dag_namen[i]} {d_week.strftime('%d-%m')}{vandaag_tag}</div>"
+            f"<div style='background:{k_hex};color:white;padding:3px 10px;border-radius:7px;font-weight:700;font-size:0.85rem;'>{k_icoon} {d_dienst}</div>"
             f"</div>",
             unsafe_allow_html=True
         )
 
     st.stop()
-
 
 if actieve_tab == "ℹ️ Updates":
     st.link_button("💬 Geef een idee, opmerking of vraag door", "mailto:fons.lambaerts@https://gmail.com", type="primary", use_container_width=True)
