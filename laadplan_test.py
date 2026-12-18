@@ -98,7 +98,7 @@ if actieve_tab == "📅 Agenda":
         else:
             st.session_state.ploeg_data = {}
 
-     from zoneinfo import ZoneInfo
+    from zoneinfo import ZoneInfo
     vandaag = datetime.datetime.now(ZoneInfo("Europe/Brussels")).date()
 
     if "gekozen_dag" not in st.session_state:
